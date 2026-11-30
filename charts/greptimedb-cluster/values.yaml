@@ -1195,6 +1195,10 @@ objectStorage:
   #    storageSize: 20Gi
   #    # -- The mount path
   #    mountPath: /cache
+  #    # -- The labels for the PVC that will be created
+  #    labels: {}
+  #    # -- The annotations for the PVC that will be created
+  #    annotations: {}
 
 # -- Configure to remote wal
 remoteWal:
@@ -1237,6 +1241,10 @@ dedicatedWAL:
       storageSize: 20Gi
       # -- The mount path
       mountPath: /wal
+      # -- The labels for the PVC that will be created
+      labels: {}
+      # -- The annotations for the PVC that will be created
+      annotations: {}
 
 # -- The static auth for greptimedb, only support one user now(https://docs.greptime.com/user-guide/deployments-administration/authentication/static).
 auth:

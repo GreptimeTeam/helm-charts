@@ -203,6 +203,10 @@ persistence:
   storageClass: null
   # -- Selector for persistent disk
   selector: null
+  # -- Labels for persistent disk
+  labels: {}
+  # -- Annotations for persistent disk
+  annotations: {}
   # -- Mount path of persistent disk.
   mountPath: /data/greptimedb
 

@@ -4,6 +4,14 @@ kind: PersistentVolumeClaim
 metadata:
   name: {{ .Release.Name }}-data
   namespace: {{ .Release.Namespace }}
+  {{- with .Values.case.disk.labels }}
+  labels:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.case.disk.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
 spec:
   storageClassName: {{ .Values.case.disk.storageClass }}
   accessModes:

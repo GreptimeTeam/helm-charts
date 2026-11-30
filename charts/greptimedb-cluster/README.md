@@ -2,7 +2,7 @@
 
 A Helm chart for deploying GreptimeDB cluster in Kubernetes.
 
-![Version: 1.3.3](https://img.shields.io/badge/Version-1.3.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.3.1](https://img.shields.io/badge/AppVersion-1.3.1-informational?style=flat-square)
+![Version: 1.3.4](https://img.shields.io/badge/Version-1.3.4-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.3.1](https://img.shields.io/badge/AppVersion-1.3.1-informational?style=flat-square)
 
 ## Source Code
 
@@ -200,10 +200,12 @@ helm uninstall mycluster -n default
 | debugPod | object | `{"enabled":false,"image":{"registry":"docker.io","repository":"greptime/greptime-tool","tag":"20250606-04e3c7d"}}` | Configure to the debug pod |
 | debugPod.enabled | bool | `false` | Enable debug pod, for more information see: "../../docker/debug-pod/README.md". |
 | debugPod.image | object | `{"registry":"docker.io","repository":"greptime/greptime-tool","tag":"20250606-04e3c7d"}` | The debug pod image |
-| dedicatedWAL | object | `{"enabled":false,"raftEngine":{"fs":{"mountPath":"/wal","name":"wal","storageClassName":null,"storageSize":"20Gi"}}}` | Configure to dedicated wal |
+| dedicatedWAL | object | `{"enabled":false,"raftEngine":{"fs":{"annotations":{},"labels":{},"mountPath":"/wal","name":"wal","storageClassName":null,"storageSize":"20Gi"}}}` | Configure to dedicated wal |
 | dedicatedWAL.enabled | bool | `false` | Enable dedicated wal |
-| dedicatedWAL.raftEngine | object | `{"fs":{"mountPath":"/wal","name":"wal","storageClassName":null,"storageSize":"20Gi"}}` | Configure to raft engine |
-| dedicatedWAL.raftEngine.fs | object | `{"mountPath":"/wal","name":"wal","storageClassName":null,"storageSize":"20Gi"}` | Configure to fs |
+| dedicatedWAL.raftEngine | object | `{"fs":{"annotations":{},"labels":{},"mountPath":"/wal","name":"wal","storageClassName":null,"storageSize":"20Gi"}}` | Configure to raft engine |
+| dedicatedWAL.raftEngine.fs | object | `{"annotations":{},"labels":{},"mountPath":"/wal","name":"wal","storageClassName":null,"storageSize":"20Gi"}` | Configure to fs |
+| dedicatedWAL.raftEngine.fs.annotations | object | `{}` | The annotations for the PVC that will be created |
+| dedicatedWAL.raftEngine.fs.labels | object | `{}` | The labels for the PVC that will be created |
 | dedicatedWAL.raftEngine.fs.mountPath | string | `"/wal"` | The mount path |
 | dedicatedWAL.raftEngine.fs.name | string | `"wal"` | The name of the wal |
 | dedicatedWAL.raftEngine.fs.storageClassName | string | `nil` | The storage class name |

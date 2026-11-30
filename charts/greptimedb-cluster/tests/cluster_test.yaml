@@ -454,6 +454,43 @@ tests:
           path: spec.objectStorage.cache.fs.storageClassName
           value: ""
 
+  - it: should configure object storage cache labels and annotations
+    set:
+      objectStorage:
+        s3:
+          bucket: my-bucket
+        cache:
+          fs:
+            labels:
+              app: greptime
+            annotations:
+              test: "true"
+    asserts:
+      - equal:
+          path: spec.objectStorage.cache.fs.labels.app
+          value: greptime
+      - equal:
+          path: spec.objectStorage.cache.fs.annotations.test
+          value: "true"
+
+  - it: should configure dedicated WAL storage labels and annotations
+    set:
+      dedicatedWAL:
+        enabled: true
+        raftEngine:
+          fs:
+            labels:
+              app: greptime
+            annotations:
+              test: "true"
+    asserts:
+      - equal:
+          path: spec.wal.raftEngine.fs.labels.app
+          value: greptime
+      - equal:
+          path: spec.wal.raftEngine.fs.annotations.test
+          value: "true"
+
   - it: should omit a null monitoring datanode storageClassName
     set:
       monitoring:

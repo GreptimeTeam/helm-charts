@@ -30,6 +30,10 @@ case:
     enabled: true
     storageClass: null
     size: 20Gi
+    # -- Labels for the PVC that will be created
+    labels: {}
+    # -- Annotations for the PVC that will be created
+    annotations: {}
 
   cpu:
     enabled: true

@@ -152,6 +152,24 @@ tests:
           value: fast-ssd
         template: statefulset.yaml
 
+  - it: should configure persistence labels and annotations
+    set:
+      persistence:
+        enabled: true
+        labels:
+          app: greptime
+        annotations:
+          test: "true"
+    asserts:
+      - equal:
+          path: spec.volumeClaimTemplates[0].metadata.labels.app
+          value: greptime
+        template: statefulset.yaml
+      - equal:
+          path: spec.volumeClaimTemplates[0].metadata.annotations.test
+          value: "true"
+        template: statefulset.yaml
+
   - it: should use emptyDir when persistence is disabled
     set:
       persistence:
