@@ -1,0 +1,37 @@
+charts/greptimedb-remote-compaction/README.md
+  s_17057bba187655::t_11e7435164653c 13,16-17,20-22,54,82
+charts/greptimedb-remote-compaction/README.md.gotmpl
+  s_17057bba187655::t_4ddbc6b3d7ceb3 12,15-16,19-21
+charts/greptimedb-remote-compaction/templates/compactor/configmap.yaml
+  s_17057bba187655::t_b6315bffeb281d 10
+charts/greptimedb-remote-compaction/templates/compactor/deployment.yaml
+  s_17057bba187655::t_6dd76a6d2cb1bb 1-3,61-62
+charts/greptimedb-remote-compaction/templates/scheduler/configmap.yaml
+  s_17057bba187655::t_d45ff9b6388490 1
+charts/greptimedb-remote-compaction/templates/scheduler/deployment.yaml
+  s_17057bba187655::t_37c95c4c4036cc 1
+charts/greptimedb-remote-compaction/templates/scheduler/service.yaml
+  s_17057bba187655::t_68e9ab23cd7a8d 1
+charts/greptimedb-remote-compaction/templates/scheduler/serviceaccount.yaml
+  s_17057bba187655::t_9f9f7ad886dd65 1
+charts/greptimedb-remote-compaction/tests/compactor-discovery_test.yaml
+  s_17057bba187655::t_6095fe6bd63a3f 18-19,33-34,38-65
+charts/greptimedb-remote-compaction/values.yaml
+  s_17057bba187655::t_9cbfaf552cbfeb 2-4,72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1f2a967efab3874387e44ae16de3c236b78e765f",
+  "prompts": {},
+  "sessions": {
+    "s_17057bba187655": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1c56d-fbcd-75c2-86d2-c4b3f17c03dc",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "WenyXu <wenymedia@gmail.com>"
+    }
+  }
+}
