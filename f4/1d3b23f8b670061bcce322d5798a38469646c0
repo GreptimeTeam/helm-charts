@@ -1,0 +1,29 @@
+.github/workflows/ci.yaml
+  s_1c8fb8ddf083d2::t_12a37bc18c0566 36
+charts/greptimedb-remote-compaction/Chart.yaml
+  s_1c8fb8ddf083d2::t_61036c614d9678 5
+charts/greptimedb-remote-compaction/README.md
+  s_1c8fb8ddf083d2::t_5f6e28a5793f6e 5,11-23,28,41-46
+charts/greptimedb-remote-compaction/README.md.gotmpl
+  s_1c8fb8ddf083d2::t_532aeb655c5206 10-22
+charts/greptimedb-remote-compaction/templates/compactor/deployment.yaml
+  s_1c8fb8ddf083d2::t_cae673e9e546ef 68-80,109-139,158-164
+charts/greptimedb-remote-compaction/values.yaml
+  s_1c8fb8ddf083d2::t_63b133f4ae157a 187-201
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f41d3b23f8b670061bcce322d5798a38469646c0",
+  "prompts": {},
+  "sessions": {
+    "s_1c8fb8ddf083d2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23aa6-e5e2-7ba0-9863-eb039dfa87cb",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "WenyXu <wenymedia@gmail.com>"
+    }
+  }
+}
