@@ -1,0 +1,29 @@
+suite: Compactor Scheduler discovery
+templates:
+  - compactor/deployment.yaml
+  - compactor/configmap.yaml
+tests:
+  - it: should discover Metasrv through the release Service by default
+    template: compactor/deployment.yaml
+    release:
+      name: basic
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --metasrv-addrs=basic-meta:3002
+  - it: should pass explicit Metasrv seeds for a separate release
+    template: compactor/deployment.yaml
+    set:
+      compactor.metasrvAddrs: [meta-a:3002, meta-b:3002]
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --metasrv-addrs=meta-a:3002,meta-b:3002
+  - it: should omit the removed control plane setting
+    template: compactor/configmap.yaml
+    set:
+      compactor.controlPlaneAddr: old-scheduler:10099
+    asserts:
+      - notMatchRegex:
+          path: data["config.toml"]
+          pattern: control_plane_addr
