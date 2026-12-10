@@ -1,3 +1,4 @@
+{{- if not .Values.compactor.metasrvAddrs }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -20,3 +21,4 @@ data:
     {{- if .Values.scheduler.extraConfigData }}
     {{- .Values.scheduler.extraConfigData | nindent 4 }}
     {{- end }}
+{{- end }}

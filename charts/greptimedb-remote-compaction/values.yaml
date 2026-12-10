@@ -66,6 +66,9 @@ scheduler:
 
 # -- The compactor configuration.
 compactor:
+  # -- Metasrv gRPC seed addresses for Scheduler discovery. When set, the chart deploys only Compactors.
+  metasrvAddrs: []
+
   # -- The compactor image.
   image:
     # -- The compactor image registry.

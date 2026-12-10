@@ -55,7 +55,11 @@ spec:
             - "start"
             - "--rpc-bind-addr=0.0.0.0:19071"
             - "--rpc-server-addr=$(POD_IP):19071"
+            {{- if .Values.compactor.metasrvAddrs }}
+            - {{ printf "--metasrv-addrs=%s" (join "," .Values.compactor.metasrvAddrs) | quote }}
+            {{- else }}
             - "--control-plane-addr={{ .Release.Name }}-remote-job-scheduler.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.scheduler.servicePort }}"
+            {{- end }}
             - "--config-file=/etc/greptimedb/config.toml"
           {{- end }}
           {{- if .Values.compactor.resources }}

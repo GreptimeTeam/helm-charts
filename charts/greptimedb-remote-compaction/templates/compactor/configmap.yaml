@@ -7,7 +7,7 @@ metadata:
     {{- include "greptimedb-remote-compaction.labels" . | nindent 4 }}
 data:
   config.toml: |
-    {{- if .Values.compactor.controlPlaneAddr }}
+    {{- if and (not .Values.compactor.metasrvAddrs) .Values.compactor.controlPlaneAddr }}
     control_plane_addr = "{{ .Values.compactor.controlPlaneAddr }}"
     {{- end }}
     {{- if .Values.compactor.maxBackgroundJobs }}

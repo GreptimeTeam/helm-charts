@@ -1,3 +1,4 @@
+{{- if not .Values.compactor.metasrvAddrs }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -79,3 +80,4 @@ spec:
         - name: scheduler-config
           configMap:
             name: {{ .Release.Name }}-remote-job-scheduler
+{{- end }}

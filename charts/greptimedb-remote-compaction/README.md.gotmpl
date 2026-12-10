@@ -7,6 +7,18 @@
 
 This chart is used to deploy the remote compaction components (remote-job-scheduler and compactor) for [GreptimeDB Enterprise](https://greptime.com/product/enterprise).
 
+## Use a Metasrv-hosted Scheduler
+
+For clusters with a Scheduler already running on Metasrv, point Compactors at the existing Meta gRPC Service:
+
+```yaml
+compactor:
+  metasrvAddrs:
+    - basic-meta:3002
+```
+
+Use an Enterprise image that supports Metasrv discovery. Each Scheduler must advertise an address reachable from Datanodes. The chart skips the standalone Scheduler resources in this mode. If you override `compactor.args`, include `--metasrv-addrs` in your arguments.
+
 ## Send compactor logs and metrics to cluster self-monitoring
 
 Deploy in the monitored cluster's namespace and reference the same Vector ConfigMap as a monitored Datanode Pod. The ConfigMap must contain `vector.yaml`. Use a compactor image that serves the internal HTTP listener on port 4000.

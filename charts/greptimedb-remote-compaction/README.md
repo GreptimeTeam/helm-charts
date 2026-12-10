@@ -2,11 +2,23 @@
 
 Remote compaction components (scheduler, compactor) for GreptimeDB Enterprise.
 
-![Version: 0.2.0](https://img.shields.io/badge/Version-0.2.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
+![Version: 0.3.0](https://img.shields.io/badge/Version-0.3.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
 
 ## Overview
 
 This chart is used to deploy the remote compaction components (remote-job-scheduler and compactor) for [GreptimeDB Enterprise](https://greptime.com/product/enterprise).
+
+## Use a Metasrv-hosted Scheduler
+
+For clusters with a Scheduler already running on Metasrv, point Compactors at the existing Meta gRPC Service:
+
+```yaml
+compactor:
+  metasrvAddrs:
+    - basic-meta:3002
+```
+
+Use an Enterprise image that supports Metasrv discovery. Each Scheduler must advertise an address reachable from Datanodes. The chart skips the standalone Scheduler resources in this mode. If you override `compactor.args`, include `--metasrv-addrs` in your arguments.
 
 ## Send compactor logs and metrics to cluster self-monitoring
 
@@ -25,7 +37,7 @@ The sidecar reads JSON logs from the compactor's log volume and scrapes the Pod'
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| compactor | object | `{"affinity":{},"args":[],"command":[],"extraConfigData":"","heartbeatInterval":"5s","image":{"pullPolicy":"IfNotPresent","pullSecret":[],"registry":"Please set the registry","repository":"Please set the repository","tag":"Please set the tag"},"logging":{"format":"text","level":"info"},"maxBackgroundJobs":4,"monitoring":{"enabled":false,"existingVectorConfigMap":"","vector":{"registry":"docker.io","repository":"timberio/vector","resources":{},"tag":"0.49.0-debian"}},"nodeSelector":{},"objectStorage":{"azblob":{},"gcs":{},"oss":{},"s3":{}},"podAnnotations":{},"podLabels":{},"replicas":1,"resources":{"limits":{"cpu":"4","memory":"8Gi"},"requests":{"cpu":"500m","memory":"256Mi"}},"serviceAccount":{"annotations":{},"create":true},"tolerations":[]}` | The compactor configuration. |
+| compactor | object | `{"affinity":{},"args":[],"command":[],"extraConfigData":"","heartbeatInterval":"5s","image":{"pullPolicy":"IfNotPresent","pullSecret":[],"registry":"Please set the registry","repository":"Please set the repository","tag":"Please set the tag"},"logging":{"format":"text","level":"info"},"maxBackgroundJobs":4,"metasrvAddrs":[],"monitoring":{"enabled":false,"existingVectorConfigMap":"","vector":{"registry":"docker.io","repository":"timberio/vector","resources":{},"tag":"0.49.0-debian"}},"nodeSelector":{},"objectStorage":{"azblob":{},"gcs":{},"oss":{},"s3":{}},"podAnnotations":{},"podLabels":{},"replicas":1,"resources":{"limits":{"cpu":"4","memory":"8Gi"},"requests":{"cpu":"500m","memory":"256Mi"}},"serviceAccount":{"annotations":{},"create":true},"tolerations":[]}` | The compactor configuration. |
 | compactor.affinity | object | `{}` | The compactor affinity. |
 | compactor.args | list | `[]` | The compactor args. It's used to override the default args. |
 | compactor.command | list | `[]` | The compactor command. It's used to override the default command. |
@@ -38,6 +50,7 @@ The sidecar reads JSON logs from the compactor's log volume and scrapes the Pod'
 | compactor.image.repository | string | `"Please set the repository"` | The compactor image repository. |
 | compactor.image.tag | string | `"Please set the tag"` | The compactor image tag. |
 | compactor.maxBackgroundJobs | int | `4` | The compactor max background jobs. |
+| compactor.metasrvAddrs | list | `[]` | Metasrv gRPC seed addresses for Scheduler discovery. When set, the chart deploys only Compactors. |
 | compactor.monitoring.enabled | bool | `false` | Collect each compactor's logs and metrics with the cluster's Vector configuration. |
 | compactor.monitoring.existingVectorConfigMap | string | `""` | Name of the cluster's Vector ConfigMap in this release's namespace. |
 | compactor.monitoring.vector.registry | string | `"docker.io"` | Vector image registry. |
