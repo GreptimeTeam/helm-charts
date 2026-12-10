@@ -1,0 +1,27 @@
+charts/greptimedb-remote-compaction/README.md.gotmpl
+  s_17057bba187655::t_13124a51b72252 8,45
+charts/greptimedb-remote-compaction/tests/compactor-discovery_test.yaml
+  s_17057bba187655::t_13124a51b72252 4,6,14-15,17,19-23,25,27-29
+charts/greptimedb-remote-compaction/README.md
+  s_17057bba187655::t_13124a51b72252 3,9,46,78
+charts/greptimedb-remote-compaction/values.yaml
+  s_17057bba187655::t_13124a51b72252 3
+charts/greptimedb-remote-compaction/Chart.yaml
+  s_17057bba187655::t_13124a51b72252 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a98ac520524a01d443fd3bd8d01c8e114148fed2",
+  "prompts": {},
+  "sessions": {
+    "s_17057bba187655": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1c56d-fbcd-75c2-86d2-c4b3f17c03dc",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "WenyXu <wenymedia@gmail.com>"
+    }
+  }
+}
