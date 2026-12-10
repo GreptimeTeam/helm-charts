@@ -10,7 +10,7 @@ This chart is used to deploy the remote compaction components (remote-job-schedu
 
 ## Send compactor logs and metrics to cluster self-monitoring
 
-Deploy in the monitored cluster's namespace and reference the same Vector ConfigMap as a monitored Datanode Pod. The ConfigMap must contain `vector.yaml`. Use a compactor image that serves the internal HTTP listener on port 4000.
+Deploy in the monitored cluster's namespace and reference the same Vector ConfigMap as a monitored Datanode Pod. The ConfigMap must contain `vector.yaml`. Use a compactor image that serves `/health`, `/ready`, and `/metrics`. The chart binds HTTP on the Pod at `compactor.httpPort` (default `4000`) and enables health and readiness probes for every Compactor. If `compactor.extraConfigData` sets `[http].addr`, bind to a Pod-accessible address and set `compactor.httpPort` to the same port. The Vector scrape endpoint must also use that port.
 
 ```yaml
 compactor:
@@ -19,18 +19,19 @@ compactor:
     existingVectorConfigMap: <cluster-vector-configmap>
 ```
 
-The sidecar reads JSON logs from the compactor's log volume and scrapes the Pod's `/metrics` endpoint. The referenced Vector configuration supplies the destination, pipeline and cluster labels. Filter logs by `role = 'compactor'` and check `greptime_compactor_max_background_jobs` by Pod in the monitoring database. Kubernetes probes use `/health` and `/ready` on the same internal HTTP port.
+The sidecar reads JSON logs from the compactor's log volume and scrapes the Pod's `/metrics` endpoint. The referenced Vector configuration supplies the destination, pipeline and cluster labels. Filter logs by `role = 'compactor'` and check `greptime_compactor_max_background_jobs` by Pod in the monitoring database. When monitoring is disabled, set `compactor.logging: null` to supply the full `[logging]` section through `compactor.extraConfigData`.
 
 ## Values
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| compactor | object | `{"affinity":{},"args":[],"command":[],"extraConfigData":"","heartbeatInterval":"5s","image":{"pullPolicy":"IfNotPresent","pullSecret":[],"registry":"Please set the registry","repository":"Please set the repository","tag":"Please set the tag"},"logging":{"format":"text","level":"info"},"maxBackgroundJobs":4,"monitoring":{"enabled":false,"existingVectorConfigMap":"","vector":{"registry":"docker.io","repository":"timberio/vector","resources":{},"tag":"0.49.0-debian"}},"nodeSelector":{},"objectStorage":{"azblob":{},"gcs":{},"oss":{},"s3":{}},"podAnnotations":{},"podLabels":{},"replicas":1,"resources":{"limits":{"cpu":"4","memory":"8Gi"},"requests":{"cpu":"500m","memory":"256Mi"}},"serviceAccount":{"annotations":{},"create":true},"tolerations":[]}` | The compactor configuration. |
+| compactor | object | `{"affinity":{},"args":[],"command":[],"extraConfigData":"","heartbeatInterval":"5s","httpPort":4000,"image":{"pullPolicy":"IfNotPresent","pullSecret":[],"registry":"Please set the registry","repository":"Please set the repository","tag":"Please set the tag"},"logging":{"format":"text","level":"info"},"maxBackgroundJobs":4,"monitoring":{"enabled":false,"existingVectorConfigMap":"","vector":{"registry":"docker.io","repository":"timberio/vector","resources":{},"tag":"0.49.0-debian"}},"nodeSelector":{},"objectStorage":{"azblob":{},"gcs":{},"oss":{},"s3":{}},"podAnnotations":{},"podLabels":{},"replicas":1,"resources":{"limits":{"cpu":"4","memory":"8Gi"},"requests":{"cpu":"500m","memory":"256Mi"}},"serviceAccount":{"annotations":{},"create":true},"tolerations":[]}` | The compactor configuration. |
 | compactor.affinity | object | `{}` | The compactor affinity. |
 | compactor.args | list | `[]` | The compactor args. It's used to override the default args. |
 | compactor.command | list | `[]` | The compactor command. It's used to override the default command. |
 | compactor.extraConfigData | string | `""` | The compactor config data. |
 | compactor.heartbeatInterval | string | `"5s"` | The compactor heartbeat interval. |
+| compactor.httpPort | int | `4000` | Pod HTTP port for the compactor health probes and metrics. |
 | compactor.image | object | `{"pullPolicy":"IfNotPresent","pullSecret":[],"registry":"Please set the registry","repository":"Please set the repository","tag":"Please set the tag"}` | The compactor image. |
 | compactor.image.pullPolicy | string | `"IfNotPresent"` | The compactor image pull policy. |
 | compactor.image.pullSecret | list | `[]` | The compactor image pull secret. |

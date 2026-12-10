@@ -119,6 +119,9 @@ compactor:
     # -- The annotations for compactor service account
     annotations: {}
 
+  # -- Pod HTTP port for the compactor health probes and metrics.
+  httpPort: 4000
+
   # -- The compactor max background jobs.
   maxBackgroundJobs: 4
 
