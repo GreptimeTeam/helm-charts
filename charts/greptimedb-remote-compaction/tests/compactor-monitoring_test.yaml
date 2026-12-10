@@ -3,7 +3,7 @@ templates:
   - compactor/configmap.yaml
   - compactor/deployment.yaml
 tests:
-  - it: keeps the existing RPC-only pod and log format by default
+  - it: probes the compactor and preserves text logging without Vector by default
     asserts:
       - lengthEqual:
           path: spec.template.spec.containers
@@ -11,18 +11,69 @@ tests:
         template: compactor/deployment.yaml
       - lengthEqual:
           path: spec.template.spec.containers[0].ports
-          count: 1
+          count: 2
         template: compactor/deployment.yaml
-      - notExists:
-          path: spec.template.spec.containers[0].livenessProbe
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet
+          value: {path: /ready, port: http}
+        template: compactor/deployment.yaml
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet
+          value: {path: /health, port: http}
+        template: compactor/deployment.yaml
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: GREPTIMEDB_COMPACTOR__HTTP__ADDR, value: "0.0.0.0:4000"}
         template: compactor/deployment.yaml
       - matchRegex:
           path: data["config.toml"]
-          pattern: '(?m)^format = "text"'
+          pattern: '(?m)^log_format = "text"'
         template: compactor/configmap.yaml
       - notMatchRegex:
           path: data["config.toml"]
           pattern: '\[http\]'
+        template: compactor/configmap.yaml
+
+  - it: renders configured logging without an object store
+    set:
+      compactor.objectStorage: null
+      compactor.logging.format: json
+      compactor.logging.level: debug
+    asserts:
+      - matchRegex:
+          path: data["config.toml"]
+          pattern: '(?m)^log_format = "json"$'
+        template: compactor/configmap.yaml
+      - matchRegex:
+          path: data["config.toml"]
+          pattern: '(?m)^level = "debug"$'
+        template: compactor/configmap.yaml
+
+  - it: accepts custom HTTP and logging sections in extraConfigData
+    set:
+      compactor.httpPort: 4800
+      compactor.logging: null
+      compactor.extraConfigData: |
+        [http]
+        addr = "0.0.0.0:4800"
+        [logging]
+        log_format = "json"
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].ports
+          content: {name: http, containerPort: 4800, protocol: TCP}
+        template: compactor/deployment.yaml
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: GREPTIMEDB_COMPACTOR__HTTP__ADDR, value: "0.0.0.0:4800"}
+        template: compactor/deployment.yaml
+      - matchRegex:
+          path: data["config.toml"]
+          pattern: '\[http\]\s+addr = "0.0.0.0:4800"\s+\[logging\]\s+log_format = "json"'
+        template: compactor/configmap.yaml
+      - notMatchRegex:
+          path: data["config.toml"]
+          pattern: '(?s)\[logging\].*\[logging\]|\[http\].*\[http\]'
         template: compactor/configmap.yaml
 
   - it: shares logs and uses the cluster Vector ConfigMap with the compactor HTTP listener
@@ -31,10 +82,6 @@ tests:
       compactor.monitoring.existingVectorConfigMap: basic-vector
       compactor.monitoring.vector.tag: custom
     asserts:
-      - matchRegex:
-          path: data["config.toml"]
-          pattern: '\[http\]\s+addr = "0.0.0.0:4000"'
-        template: compactor/configmap.yaml
       - matchRegex:
           path: data["config.toml"]
           pattern: '(?m)^log_format = "json"'

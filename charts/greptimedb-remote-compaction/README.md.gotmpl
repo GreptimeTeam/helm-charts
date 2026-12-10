@@ -46,7 +46,7 @@ Before upgrading an installation that runs a standalone Scheduler, enable the Me
 
 ## Send compactor logs and metrics to cluster self-monitoring
 
-Deploy in the monitored cluster's namespace and reference the same Vector ConfigMap as a monitored Datanode Pod. The ConfigMap must contain `vector.yaml`. Use a compactor image that serves the internal HTTP listener on port 4000.
+Deploy in the monitored cluster's namespace and reference the same Vector ConfigMap as a monitored Datanode Pod. The ConfigMap must contain `vector.yaml`. Use a compactor image that serves `/health`, `/ready`, and `/metrics`. The chart binds HTTP on the Pod at `compactor.httpPort` (default `4000`) and enables health and readiness probes for every Compactor. If `compactor.extraConfigData` sets `[http].addr`, bind to a Pod-accessible address and set `compactor.httpPort` to the same port. The Vector scrape endpoint must also use that port.
 
 ```yaml
 compactor:
@@ -55,7 +55,7 @@ compactor:
     existingVectorConfigMap: <cluster-vector-configmap>
 ```
 
-The sidecar reads JSON logs from the compactor's log volume and scrapes the Pod's `/metrics` endpoint. The referenced Vector configuration supplies the destination, pipeline and cluster labels. Filter logs by `role = 'compactor'` and check `greptime_compactor_max_background_jobs` by Pod in the monitoring database. Kubernetes probes use `/health` and `/ready` on the same internal HTTP port.
+The sidecar reads JSON logs from the compactor's log volume and scrapes the Pod's `/metrics` endpoint. The referenced Vector configuration supplies the destination, pipeline and cluster labels. Filter logs by `role = 'compactor'` and check `greptime_compactor_max_background_jobs` by Pod in the monitoring database. When monitoring is disabled, set `compactor.logging: null` to supply the full `[logging]` section through `compactor.extraConfigData`.
 
 {{ template "chart.requirementsSection" . }}
 

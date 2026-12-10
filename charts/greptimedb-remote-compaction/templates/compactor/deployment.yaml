@@ -65,9 +65,8 @@ spec:
             - name: grpc
               containerPort: 19071
               protocol: TCP
-          {{- if .Values.compactor.monitoring.enabled }}
             - name: http
-              containerPort: 4000
+              containerPort: {{ .Values.compactor.httpPort }}
               protocol: TCP
           readinessProbe:
             httpGet:
@@ -77,8 +76,9 @@ spec:
             httpGet:
               path: /health
               port: http
-          {{- end }}
           env:
+            - name: GREPTIMEDB_COMPACTOR__HTTP__ADDR
+              value: "0.0.0.0:{{ .Values.compactor.httpPort }}"
             - name: POD_IP
               valueFrom:
                 fieldRef:
