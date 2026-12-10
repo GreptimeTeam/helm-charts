@@ -33,6 +33,7 @@ jobs:
         run: |
           helm unittest charts/greptimedb-cluster
           helm unittest charts/greptimedb-standalone
+          helm unittest charts/greptimedb-remote-compaction
 
       - name: Testing add greptime helm repo
         run: |

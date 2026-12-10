@@ -7,9 +7,6 @@ metadata:
     {{- include "greptimedb-remote-compaction.labels" . | nindent 4 }}
 data:
   config.toml: |
-    {{- if .Values.compactor.controlPlaneAddr }}
-    control_plane_addr = "{{ .Values.compactor.controlPlaneAddr }}"
-    {{- end }}
     {{- if .Values.compactor.maxBackgroundJobs }}
     max_background_jobs = {{ .Values.compactor.maxBackgroundJobs }}
     {{- end }}
@@ -83,15 +80,18 @@ data:
     {{- end }}
     {{- end }}
 
-    {{- if .Values.compactor.logging }}
+    {{- end }}
+    {{- $logging := .Values.compactor.logging | default dict }}
+    {{- if or $logging .Values.compactor.monitoring.enabled }}
     [logging]
     dir = "/data/greptimedb/logs"
-    {{- if .Values.compactor.logging.level }}
-    level = "{{ .Values.compactor.logging.level }}"
+    {{- with $logging.level }}
+    level = {{ . | quote }}
     {{- end }}
-    {{- if .Values.compactor.logging.format }}
-    format = "{{ .Values.compactor.logging.format }}"
-    {{- end }}
+    {{- if .Values.compactor.monitoring.enabled }}
+    log_format = "json"
+    {{- else if $logging.format }}
+    log_format = {{ $logging.format | quote }}
     {{- end }}
     {{- end }}
 

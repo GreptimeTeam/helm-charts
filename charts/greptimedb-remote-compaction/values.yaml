@@ -1,71 +1,8 @@
-scheduler:
-  # -- The scheduler image.
-  image:
-    # -- The scheduler image registry.
-    registry: "Please set the registry"
-    # -- The scheduler image repository.
-    repository: "Please set the repository"
-    # -- The scheduler image tag.
-    tag: "Please set the tag"
-    # -- The scheduler image pull policy.
-    pullPolicy: IfNotPresent
-    # -- The scheduler image pull secret.
-    pullSecret: []
-
-  # -- The scheduler replicas.
-  replicas: 1
-
-  # -- The scheduler command. It's used to override the default command.
-  command: []
-
-  # -- The scheduler args. It's used to override the default args.
-  args: []
-
-  # -- The scheduler resources.
-  resources:
-    requests:
-      cpu: "500m"
-      memory: "256Mi"
-    limits:
-      cpu: "4"
-      memory: "8Gi"
-
-  # -- The scheduler node selector.
-  nodeSelector: {}
-
-  # -- The scheduler affinity.
-  affinity: {}
-
-  # -- The scheduler tolerations.
-  tolerations: []
-
-  # -- The scheduler pod annotations.
-  podAnnotations: {}
-
-  # -- The scheduler pod labels.
-  podLabels: {}
-
-  # -- The scheduler service port.
-  servicePort: 10099
-
-  # -- The scheduler log level.
-  logLevel: "info"
-
-  # -- The scheduler service account.
-  serviceAccount:
-    # -- Create a service account for scheduler
-    create: true
-    # -- The annotations for scheduler service account
-    annotations: {}
-
-  # -- The scheduler extra config data.
-  extraConfigData: |
-    executorManager:
-      removeInactiveExecutorsInterval: "2s"
-      expiration: "5s"
-
 # -- The compactor configuration.
 compactor:
+  # -- Override the Metasrv gRPC seeds. Defaults to <release>-meta:3002.
+  metasrvAddrs: []
+
   # -- The compactor image.
   image:
     # -- The compactor image registry.
@@ -118,6 +55,9 @@ compactor:
     create: true
     # -- The annotations for compactor service account
     annotations: {}
+
+  # -- Pod HTTP port for the compactor health probes and metrics.
+  httpPort: 4000
 
   # -- The compactor max background jobs.
   maxBackgroundJobs: 4
@@ -183,6 +123,21 @@ compactor:
     level: "info"
     # The format of the log. Only support "text", "json".
     format: "text"
+
+  monitoring:
+    # -- Collect each compactor's logs and metrics with the cluster's Vector configuration.
+    enabled: false
+    # -- Name of the cluster's Vector ConfigMap in this release's namespace.
+    existingVectorConfigMap: ""
+    vector:
+      # -- Vector image registry.
+      registry: docker.io
+      # -- Vector image repository.
+      repository: timberio/vector
+      # -- Vector image tag.
+      tag: 0.49.0-debian
+      # -- Vector container resource requests and limits.
+      resources: {}
 
   # -- The compactor config data.
   extraConfigData: ""
