@@ -9592,6 +9592,32 @@ entries:
   greptimedb-remote-compaction:
   - apiVersion: v2
     appVersion: 0.1.0
+    created: "2026-12-10T10:48:16.944654575Z"
+    description: Remote Compactors for GreptimeDB Enterprise.
+    digest: 585477b54296145cc7a9cbdfb27967a2ec98f9b467ad47ff178763ec9a3837a4
+    home: https://github.com/GreptimeTeam/greptimedb
+    keywords:
+    - greptimedb
+    - remote-compaction
+    maintainers:
+    - email: liyang@greptime.com
+      name: liyang
+      url: https://github.com/daviderli614
+    - email: xzhuang@greptime.com
+      name: dennis
+      url: https://github.com/killme2008
+    - email: sunning@greptime.cloud
+      name: sunning
+      url: https://github.com/sunng87
+    name: greptimedb-remote-compaction
+    sources:
+    - https://github.com/GreptimeTeam/greptimedb
+    type: application
+    urls:
+    - https://github.com/GreptimeTeam/helm-charts/releases/download/greptimedb-remote-compaction-0.3.0/greptimedb-remote-compaction-0.3.0.tgz
+    version: 0.3.0
+  - apiVersion: v2
+    appVersion: 0.1.0
     created: "2026-08-24T02:03:10.172808449Z"
     description: Remote compaction components (scheduler, compactor) for GreptimeDB
       Enterprise.
@@ -12010,4 +12036,4 @@ entries:
     urls:
     - https://github.com/GreptimeTeam/helm-charts/releases/download/greptimedb-standalone-0.1.0-alpha.1/greptimedb-standalone-0.1.0-alpha.1.tgz
     version: 0.1.0-alpha.1
-generated: "2026-12-01T02:51:33.163948524Z"
+generated: "2026-12-10T10:48:16.945622001Z"
