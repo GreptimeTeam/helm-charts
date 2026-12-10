@@ -1,0 +1,30 @@
+charts/greptimedb-remote-compaction/templates/compactor/deployment.yaml
+  s_17057bba187655::t_b6fa7fec5e78d9 69,80-81
+charts/greptimedb-remote-compaction/tests/compactor-monitoring_test.yaml
+  s_17057bba187655::t_b6fa7fec5e78d9 6,14-22,24-26,30,37-77
+  s_17057bba187655::t_4c507e2916d561 78
+charts/greptimedb-remote-compaction/values.yaml
+  s_17057bba187655::t_b6fa7fec5e78d9 122-124
+charts/greptimedb-remote-compaction/README.md.gotmpl
+  s_17057bba187655::t_b6fa7fec5e78d9 12,21
+charts/greptimedb-remote-compaction/README.md
+  s_17057bba187655::t_b6fa7fec5e78d9 13,22,28,34
+charts/greptimedb-remote-compaction/templates/compactor/configmap.yaml
+  s_17057bba187655::t_b6fa7fec5e78d9 88,97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9413ae5da57ba6f68ef3ae8cfc14f04d64493989",
+  "prompts": {},
+  "sessions": {
+    "s_17057bba187655": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1c56d-fbcd-75c2-86d2-c4b3f17c03dc",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "WenyXu <wenymedia@gmail.com>"
+    }
+  }
+}
