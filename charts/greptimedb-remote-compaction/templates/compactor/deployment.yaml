@@ -65,6 +65,19 @@ spec:
             - name: grpc
               containerPort: 19071
               protocol: TCP
+          {{- if .Values.compactor.monitoring.enabled }}
+            - name: http
+              containerPort: 4000
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+          {{- end }}
           env:
             - name: POD_IP
               valueFrom:
@@ -93,6 +106,37 @@ spec:
             {{- if .Values.compactor.volumeMounts }}
             {{- toYaml .Values.compactor.volumeMounts | nindent 12 }}
             {{- end }}
+          {{- if .Values.compactor.monitoring.enabled }}
+            - name: compactor-logs
+              mountPath: /data/greptimedb/logs
+        - name: vector
+          image: "{{ .Values.compactor.monitoring.vector.registry }}/{{ .Values.compactor.monitoring.vector.repository }}:{{ .Values.compactor.monitoring.vector.tag }}"
+          args: ["--config", "/etc/vector/vector.yaml"]
+          {{- with .Values.compactor.monitoring.vector.resources }}
+          resources: {{- toYaml . | nindent 12 }}
+          {{- end }}
+          env:
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: ROLE
+              value: compactor
+          volumeMounts:
+            - name: compactor-logs
+              mountPath: /logs
+            - name: vector-config
+              mountPath: /etc/vector
+              readOnly: true
+          {{- end }}
       {{- with .Values.compactor.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
@@ -111,6 +155,13 @@ spec:
             name: {{ .Release.Name }}-compactor
         - name: temp-data
           emptyDir: {}
+        {{- if .Values.compactor.monitoring.enabled }}
+        - name: compactor-logs
+          emptyDir: {}
+        - name: vector-config
+          configMap:
+            name: {{ required "compactor.monitoring.existingVectorConfigMap is required when monitoring is enabled" .Values.compactor.monitoring.existingVectorConfigMap | quote }}
+        {{- end }}
         {{- if .Values.compactor.volumes }}
         {{- toYaml .Values.compactor.volumes | nindent 8 }}
         {{- end }}

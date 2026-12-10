@@ -184,5 +184,20 @@ compactor:
     # The format of the log. Only support "text", "json".
     format: "text"
 
+  monitoring:
+    # -- Collect each compactor's logs and metrics with the cluster's Vector configuration.
+    enabled: false
+    # -- Name of the cluster's Vector ConfigMap in this release's namespace.
+    existingVectorConfigMap: ""
+    vector:
+      # -- Vector image registry.
+      registry: docker.io
+      # -- Vector image repository.
+      repository: timberio/vector
+      # -- Vector image tag.
+      tag: 0.49.0-debian
+      # -- Vector container resource requests and limits.
+      resources: {}
+
   # -- The compactor config data.
   extraConfigData: ""

@@ -17,6 +17,11 @@ data:
     heartbeat_interval = "{{ .Values.compactor.heartbeatInterval }}"
     {{- end }}
 
+    {{- if .Values.compactor.monitoring.enabled }}
+    [http]
+    addr = "0.0.0.0:4000"
+    {{- end }}
+
     [storage]
     data_home = "/data/greptimedb"
     cache_path = ""
@@ -83,15 +88,18 @@ data:
     {{- end }}
     {{- end }}
 
-    {{- if .Values.compactor.logging }}
+    {{- end }}
+    {{- $logging := .Values.compactor.logging | default dict }}
+    {{- if or (and .Values.compactor.objectStorage $logging) .Values.compactor.monitoring.enabled }}
     [logging]
     dir = "/data/greptimedb/logs"
-    {{- if .Values.compactor.logging.level }}
-    level = "{{ .Values.compactor.logging.level }}"
+    {{- with $logging.level }}
+    level = {{ . | quote }}
     {{- end }}
-    {{- if .Values.compactor.logging.format }}
-    format = "{{ .Values.compactor.logging.format }}"
-    {{- end }}
+    {{- if .Values.compactor.monitoring.enabled }}
+    log_format = "json"
+    {{- else if $logging.format }}
+    format = {{ $logging.format | quote }}
     {{- end }}
     {{- end }}
 
