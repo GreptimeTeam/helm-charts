@@ -15,6 +15,8 @@ tests:
   - it: should pass Metasrv seeds to the Compactor
     template: compactor/deployment.yaml
     set:
+      scheduler:
+        mode: metasrv
       compactor:
         metasrvAddrs: [meta-a:3002, meta-b:3002]
     asserts:
@@ -28,8 +30,36 @@ tests:
       - scheduler/service.yaml
       - scheduler/serviceaccount.yaml
     set:
-      compactor:
-        metasrvAddrs: [basic-meta:3002]
+      scheduler:
+        mode: metasrv
     asserts:
       - hasDocuments:
           count: 0
+  - it: should use the release Meta Service when no seeds are supplied
+    template: compactor/deployment.yaml
+    release:
+      name: basic
+    set:
+      scheduler:
+        mode: metasrv
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --metasrv-addrs=basic-meta:3002
+  - it: should keep the standalone Scheduler when scaled to zero
+    template: scheduler/deployment.yaml
+    set:
+      scheduler:
+        replicas: 0
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 0
+  - it: should reject unknown Scheduler modes
+    template: compactor/deployment.yaml
+    set:
+      scheduler:
+        mode: typo
+    asserts:
+      - failedTemplate:
+          errorMessage: scheduler.mode must be standalone or metasrv

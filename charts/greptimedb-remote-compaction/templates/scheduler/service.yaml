@@ -1,4 +1,4 @@
-{{- if not .Values.compactor.metasrvAddrs }}
+{{- if eq .Values.scheduler.mode "standalone" }}
 apiVersion: v1
 kind: Service
 metadata:

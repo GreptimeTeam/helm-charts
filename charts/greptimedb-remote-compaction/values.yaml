@@ -1,4 +1,7 @@
 scheduler:
+  # -- Where the Scheduler runs: standalone or metasrv.
+  mode: standalone
+
   # -- The scheduler image.
   image:
     # -- The scheduler image registry.
@@ -66,7 +69,7 @@ scheduler:
 
 # -- The compactor configuration.
 compactor:
-  # -- Metasrv gRPC seed addresses for Scheduler discovery. When set, the chart deploys only Compactors.
+  # -- Override the Metasrv gRPC seeds in metasrv mode. Defaults to <release>-meta:3002.
   metasrvAddrs: []
 
   # -- The compactor image.

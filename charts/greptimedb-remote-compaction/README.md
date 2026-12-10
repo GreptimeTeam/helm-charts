@@ -10,15 +10,16 @@ This chart is used to deploy the remote compaction components (remote-job-schedu
 
 ## Use a Metasrv-hosted Scheduler
 
-For clusters with a Scheduler already running on Metasrv, point Compactors at the existing Meta gRPC Service:
+For a cluster hosting a Scheduler on Metasrv, set the following values in the remote-compaction chart:
 
 ```yaml
-compactor:
-  metasrvAddrs:
-    - basic-meta:3002
+scheduler:
+  mode: metasrv
 ```
 
-Use an Enterprise image that supports Metasrv discovery. Each Scheduler must advertise an address reachable from Datanodes. The chart skips the standalone Scheduler resources in this mode. If you override `compactor.args`, include `--metasrv-addrs` in your arguments.
+The Compactor uses the existing `<release>-meta:3002` Service. Set `compactor.metasrvAddrs` when the database has a different release name, namespace or Meta RPC port. Each Scheduler must advertise an address reachable from Datanodes. If you override `compactor.args`, include `--metasrv-addrs` in your arguments.
+
+The default `standalone` mode deploys the Scheduler from this chart. Scaling its replicas to zero keeps that mode selected.
 
 ## Send compactor logs and metrics to cluster self-monitoring
 
@@ -50,7 +51,7 @@ The sidecar reads JSON logs from the compactor's log volume and scrapes the Pod'
 | compactor.image.repository | string | `"Please set the repository"` | The compactor image repository. |
 | compactor.image.tag | string | `"Please set the tag"` | The compactor image tag. |
 | compactor.maxBackgroundJobs | int | `4` | The compactor max background jobs. |
-| compactor.metasrvAddrs | list | `[]` | Metasrv gRPC seed addresses for Scheduler discovery. When set, the chart deploys only Compactors. |
+| compactor.metasrvAddrs | list | `[]` | Override the Metasrv gRPC seeds in metasrv mode. Defaults to <release>-meta:3002. |
 | compactor.monitoring.enabled | bool | `false` | Collect each compactor's logs and metrics with the cluster's Vector configuration. |
 | compactor.monitoring.existingVectorConfigMap | string | `""` | Name of the cluster's Vector ConfigMap in this release's namespace. |
 | compactor.monitoring.vector.registry | string | `"docker.io"` | Vector image registry. |
@@ -78,6 +79,7 @@ The sidecar reads JSON logs from the compactor's log volume and scrapes the Pod'
 | scheduler.image.repository | string | `"Please set the repository"` | The scheduler image repository. |
 | scheduler.image.tag | string | `"Please set the tag"` | The scheduler image tag. |
 | scheduler.logLevel | string | `"info"` | The scheduler log level. |
+| scheduler.mode | string | `"standalone"` | Where the Scheduler runs: standalone or metasrv. |
 | scheduler.nodeSelector | object | `{}` | The scheduler node selector. |
 | scheduler.podAnnotations | object | `{}` | The scheduler pod annotations. |
 | scheduler.podLabels | object | `{}` | The scheduler pod labels. |
