@@ -1,6 +1,3 @@
-{{- if not (has .Values.scheduler.mode (list "standalone" "metasrv")) }}
-{{- fail "scheduler.mode must be standalone or metasrv" }}
-{{- end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -58,11 +55,7 @@ spec:
             - "start"
             - "--rpc-bind-addr=0.0.0.0:19071"
             - "--rpc-server-addr=$(POD_IP):19071"
-            {{- if eq .Values.scheduler.mode "metasrv" }}
             - {{ printf "--metasrv-addrs=%s" (default (printf "%s-meta:3002" .Release.Name) (join "," .Values.compactor.metasrvAddrs)) | quote }}
-            {{- else }}
-            - "--control-plane-addr={{ .Release.Name }}-remote-job-scheduler.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.scheduler.servicePort }}"
-            {{- end }}
             - "--config-file=/etc/greptimedb/config.toml"
           {{- end }}
           {{- if .Values.compactor.resources }}

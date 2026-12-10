@@ -5,15 +5,13 @@
 
 ## Overview
 
-This chart is used to deploy the remote compaction components (remote-job-scheduler and compactor) for [GreptimeDB Enterprise](https://greptime.com/product/enterprise).
+This chart is used to deploy Compactors for [GreptimeDB Enterprise](https://greptime.com/product/enterprise).
 
 ## Use a Metasrv-hosted Scheduler
 
 Enable the Scheduler plugin on Metasrv and remote scheduling on the Datanodes. Each Scheduler must advertise an endpoint reachable from the Datanodes. For a monitored cluster named `basic`, save the following as `remote-compaction.yaml`:
 
 ```yaml
-scheduler:
-  mode: metasrv
 compactor:
   replicas: 2
   monitoring:
@@ -44,7 +42,7 @@ SELECT pod, max(greptime_value) AS slots FROM greptime_compactor_max_background_
 WHERE namespace = 'mycluster' GROUP BY pod;
 ```
 
-The default `standalone` mode deploys the Scheduler from this chart. Scaling its replicas to zero keeps that mode selected.
+Before upgrading an installation that runs a standalone Scheduler, enable the Metasrv-hosted Scheduler and upgrade to a Compactor image that supports Metasrv discovery. Helm removes the standalone Scheduler resources during the upgrade.
 
 ## Send compactor logs and metrics to cluster self-monitoring
 

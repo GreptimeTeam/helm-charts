@@ -1,65 +1,29 @@
 suite: Compactor Scheduler discovery
 templates:
-  - compactor/configmap.yaml
   - compactor/deployment.yaml
-  - scheduler/deployment.yaml
-  - scheduler/configmap.yaml
-  - scheduler/service.yaml
-  - scheduler/serviceaccount.yaml
+  - compactor/configmap.yaml
 tests:
-  - it: should deploy the standalone Scheduler by default
-    template: scheduler/deployment.yaml
-    asserts:
-      - hasDocuments:
-          count: 1
-  - it: should pass Metasrv seeds to the Compactor
-    template: compactor/deployment.yaml
-    set:
-      scheduler:
-        mode: metasrv
-      compactor:
-        metasrvAddrs: [meta-a:3002, meta-b:3002]
-    asserts:
-      - contains:
-          path: spec.template.spec.containers[0].args
-          content: --metasrv-addrs=meta-a:3002,meta-b:3002
-  - it: should skip standalone Scheduler resources when using Metasrv discovery
-    templates:
-      - scheduler/deployment.yaml
-      - scheduler/configmap.yaml
-      - scheduler/service.yaml
-      - scheduler/serviceaccount.yaml
-    set:
-      scheduler:
-        mode: metasrv
-    asserts:
-      - hasDocuments:
-          count: 0
-  - it: should use the release Meta Service when no seeds are supplied
+  - it: should discover Metasrv through the release Service by default
     template: compactor/deployment.yaml
     release:
       name: basic
-    set:
-      scheduler:
-        mode: metasrv
     asserts:
       - contains:
           path: spec.template.spec.containers[0].args
           content: --metasrv-addrs=basic-meta:3002
-  - it: should keep the standalone Scheduler when scaled to zero
-    template: scheduler/deployment.yaml
-    set:
-      scheduler:
-        replicas: 0
-    asserts:
-      - equal:
-          path: spec.replicas
-          value: 0
-  - it: should reject unknown Scheduler modes
+  - it: should pass explicit Metasrv seeds for a separate release
     template: compactor/deployment.yaml
     set:
-      scheduler:
-        mode: typo
+      compactor.metasrvAddrs: [meta-a:3002, meta-b:3002]
     asserts:
-      - failedTemplate:
-          errorMessage: scheduler.mode must be standalone or metasrv
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --metasrv-addrs=meta-a:3002,meta-b:3002
+  - it: should omit the removed control plane setting
+    template: compactor/configmap.yaml
+    set:
+      compactor.controlPlaneAddr: old-scheduler:10099
+    asserts:
+      - notMatchRegex:
+          path: data["config.toml"]
+          pattern: control_plane_addr
