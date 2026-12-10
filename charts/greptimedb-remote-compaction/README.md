@@ -10,14 +10,40 @@ This chart is used to deploy the remote compaction components (remote-job-schedu
 
 ## Use a Metasrv-hosted Scheduler
 
-For a cluster hosting a Scheduler on Metasrv, set the following values in the remote-compaction chart:
+Enable the Scheduler plugin on Metasrv and remote scheduling on the Datanodes. Each Scheduler must advertise an endpoint reachable from the Datanodes. For a monitored cluster named `basic`, save the following as `remote-compaction.yaml`:
 
 ```yaml
 scheduler:
   mode: metasrv
+compactor:
+  replicas: 2
+  monitoring:
+    enabled: true
+    existingVectorConfigMap: vector-config  # Use the ConfigMap mounted by the Datanodes.
 ```
 
-The Compactor uses the existing `<release>-meta:3002` Service. Set `compactor.metasrvAddrs` when the database has a different release name, namespace or Meta RPC port. Each Scheduler must advertise an address reachable from Datanodes. If you override `compactor.args`, include `--metasrv-addrs` in your arguments.
+When installing this chart separately from the database, choose a new Helm release name and point it at the existing Meta Service. Reuse your Compactor image, license mounts and object storage values in `compactor-site.yaml`. The storage bucket and root must match the Datanodes.
+
+```console
+helm upgrade --install workers greptime/greptimedb-remote-compaction \
+  --namespace mycluster \
+  -f compactor-site.yaml -f remote-compaction.yaml \
+  --set 'compactor.metasrvAddrs[0]=basic-meta:3002'
+kubectl -n mycluster rollout status deployment/workers-compactor
+```
+
+When the chart is a dependency of the cluster release, nest the example under `greptimedb-remote-compaction` and set its `enabled` value to `true`. The chart derives `<release>-meta:3002`. Supply `compactor.metasrvAddrs` only for a different endpoint. If you override `compactor.args`, include the discovery argument yourself.
+
+After a remote compaction, run these queries in the monitoring database. Match the job ID in the Compactor log to the Scheduler dispatch log.
+
+```sql
+SELECT pod, message FROM _gt_logs
+WHERE role = 'compactor' AND message LIKE 'Execute the compaction job%successfully'
+ORDER BY timestamp DESC LIMIT 5;
+
+SELECT pod, max(greptime_value) AS slots FROM greptime_compactor_max_background_jobs
+WHERE namespace = 'mycluster' GROUP BY pod;
+```
 
 The default `standalone` mode deploys the Scheduler from this chart. Scaling its replicas to zero keeps that mode selected.
 
