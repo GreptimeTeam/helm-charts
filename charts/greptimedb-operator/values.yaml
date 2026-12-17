@@ -8,7 +8,7 @@ image:
   # -- The image pull policy for the controller
   imagePullPolicy: IfNotPresent
   # -- The image tag
-  tag: v1.3.0
+  tag: v1.4.0-beta.1
   # -- The image pull secrets
   pullSecrets: []
 
@@ -49,6 +49,10 @@ annotations: {}
 
 # -- if `true`, operator will run in a namespaced scope (`Role` and `Rolebinding` will be namespaced too).
 namespaced: false
+
+# -- Restrict reconciliation to the given namespaces; empty means watch all namespaces.
+# Specify multiple namespaces, e.g. ["ns-a", "ns-b"].
+watchNamespaces: []
 
 # -- [Environment variables](https://kubernetes.io/docs/tasks/inject-data-application/define-environment-variable-container/) for the container.
 env: []

@@ -109,6 +109,9 @@ spec:
           - --leader-election-renew-deadline={{ .Values.leaderElection.renewDeadline }}
           - --leader-election-retry-period={{ .Values.leaderElection.retryPeriod }}
           {{- end }}
+          {{- if .Values.watchNamespaces }}
+          - --watch-namespaces={{ join "," .Values.watchNamespaces }}
+          {{- end }}
           {{- if .Values.admissionWebhook.enabled }}
           - --enable-admission-webhook
           - --admission-webhook-port={{ .Values.admissionWebhook.port }}
