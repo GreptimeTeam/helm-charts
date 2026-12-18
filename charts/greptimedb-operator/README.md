@@ -2,7 +2,7 @@
 
 The greptimedb-operator Helm chart for Kubernetes.
 
-![Version: 1.3.0](https://img.shields.io/badge/Version-1.3.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.3.0](https://img.shields.io/badge/AppVersion-1.3.0-informational?style=flat-square)
+![Version: 1.3.1](https://img.shields.io/badge/Version-1.3.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.4.0-beta.2](https://img.shields.io/badge/AppVersion-1.4.0--beta.2-informational?style=flat-square)
 
 ## Source Code
 
@@ -127,7 +127,7 @@ Kubernetes: `>=1.18.0-0`
 | image.pullSecrets | list | `[]` | The image pull secrets |
 | image.registry | string | `"docker.io"` | The image registry |
 | image.repository | string | `"greptime/greptimedb-operator"` | The image repository |
-| image.tag | string | `"v1.3.0"` | The image tag |
+| image.tag | string | `"v1.4.0-beta.2"` | The image tag |
 | leaderElection | object | `{"enabled":true,"leaseDuration":"15s","renewDeadline":"10s","retryPeriod":"2s"}` | Enable leader election for greptimedb operator. |
 | leaderElection.leaseDuration | string | `"15s"` | LeaseDuration is the duration that non-leader candidates will wait to force acquire leadership. |
 | leaderElection.renewDeadline | string | `"10s"` | RenewDeadline is the duration that the acting controlplane will retry refreshing leadership before giving up. |
@@ -147,3 +147,4 @@ Kubernetes: `>=1.18.0-0`
 | serviceAccount.name | string | `""` | The name of the service account to use. If not set and create is true, a name is generated using the fullname template |
 | startupProbe | object | `{"enabled":true,"failureThreshold":30,"initialDelaySeconds":0,"periodSeconds":10,"successThreshold":1,"timeoutSeconds":5}` | Configure options for startup probe |
 | tolerations | list | `[]` | The pod tolerations |
+| watchNamespaces | list | `[]` | Restrict reconciliation to the given namespaces; empty means watch all namespaces. Specify multiple namespaces, e.g. ["ns-a", "ns-b"]. |
