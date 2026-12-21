@@ -15,7 +15,7 @@ tests:
       monitoring:
         enabled: true
         standalone:
-          podTemplate:
+          base:
             labels:
               purpose: monitoring
             main:
@@ -33,19 +33,19 @@ tests:
       monitoring:
         enabled: true
         standalone:
-          podTemplate:
+          base:
             main:
               image: ""
     asserts:
       - notExists:
           path: spec.monitoring.standalone.base.main.image
 
-  - it: should not render the image when monitoring standalone podTemplate is null
+  - it: should not render the image when monitoring standalone base is null
     set:
       monitoring:
         enabled: true
         standalone:
-          podTemplate: null
+          base: null
     asserts:
       - notExists:
           path: spec.monitoring.standalone.base.main.image

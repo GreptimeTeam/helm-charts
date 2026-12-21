@@ -1302,7 +1302,7 @@ monitoring:
   # -- Configure the standalone instance for storing monitoring data
   standalone:
     # -- The pod template for the monitoring standalone
-    podTemplate:
+    base:
       # -- The spec of main container
       main:
         # -- The standalone image, if not set, it will use the cluster image.
@@ -1388,7 +1388,7 @@ monitoring:
         # -- Storage class for datanode persistent volume
         storageClassName: null
         # -- Storage size for datanode persistent volume
-        storageSize: 50Gi
+        storageSize: 30Gi
         # -- Storage retain policy for datanode persistent volume
         storageRetainPolicy: Retain
         # -- The data directory of the storage, default is "/data/greptimedb"

@@ -770,7 +770,7 @@ spec:
     ttl: {{ .Values.monitoring.ttl }}
     standalone:
       base:
-        {{- with .Values.monitoring.standalone.podTemplate }}
+        {{- with .Values.monitoring.standalone.base }}
         main:
           {{- if .main.image }}
           image: {{ .main.image }}

@@ -51,12 +51,12 @@ tests:
       - notExists:
           path: spec.monitoring.standalone.base.main.volumeMounts
 
-  - it: should append license to user-provided monitoring podTemplate volumeMounts
+  - it: should append license to user-provided monitoring base volumeMounts
     set:
       monitoring:
         enabled: true
         standalone:
-          podTemplate:
+          base:
             main:
               volumeMounts:
                 - name: data
