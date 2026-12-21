@@ -2,7 +2,7 @@
 
 A Helm chart for deploying GreptimeDB cluster in Kubernetes.
 
-![Version: 1.3.8](https://img.shields.io/badge/Version-1.3.8-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.3.3](https://img.shields.io/badge/AppVersion-1.3.3-informational?style=flat-square)
+![Version: 1.3.9](https://img.shields.io/badge/Version-1.3.9-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.3.3](https://img.shields.io/badge/AppVersion-1.3.3-informational?style=flat-square)
 
 ## Source Code
 
@@ -452,11 +452,50 @@ helm uninstall mycluster -n default
 | meta.tracing.endpoint | string | `"http://mycluster-monitor-standalone.default:4000/v1/otlp/v1/traces"` | The OTLP tracing endpoint. |
 | meta.tracing.exportProtocol | string | `"http"` | The OTLP tracing export protocol, only support "http" and "grpc". |
 | meta.tracing.sampleRatio | string | `"1.0"` | SampleRatio is the percentage of tracing will be sampled and exported. Valid range `[0, 1]`, 1 means all traces are sampled, 0 means all traces are not sampled, the default value is 1. |
-| monitoring | object | `{"enabled":false,"logsCollection":{"pipeline":{"data":""}},"standalone":{},"ttl":"30d","vector":{"registry":"docker.io","repository":"timberio/vector","tag":"0.49.0-debian"}}` | The monitoring bootstrap configuration |
-| monitoring.enabled | bool | `false` | Enable monitoring |
+| monitoring | object | `{"enabled":true,"logsCollection":{"pipeline":{"data":""}},"standalone":{"datanodeStorage":{"dataHome":"/data/greptimedb","fs":{"annotations":{},"labels":{},"mountPath":"/data/greptimedb","storageClassName":null,"storageRetainPolicy":"Retain","storageSize":"50Gi","useEmptyDir":false}},"objectStorage":{"azblob":{},"cache":{},"credentials":{"existingSecretName":""},"gcs":{},"oss":{},"s3":{}},"podTemplate":{"affinity":{},"annotations":{},"hostNetwork":false,"imagePullSecrets":[],"labels":{},"main":{"args":[],"command":[],"env":[],"envFrom":[],"extraArgs":[],"image":"","livenessProbe":{},"readinessProbe":{},"resources":{},"securityContext":{},"startupProbe":{},"volumeMounts":[]},"nodeSelector":{},"securityContext":{},"serviceAccountName":"","tolerations":[],"volumes":[]}},"ttl":"30d","vector":{"registry":"docker.io","repository":"timberio/vector","tag":"0.49.0-debian"}}` | The monitoring bootstrap configuration |
+| monitoring.enabled | bool | `true` | Enable monitoring |
 | monitoring.logsCollection | object | `{"pipeline":{"data":""}}` | Configure the logs collection |
 | monitoring.logsCollection.pipeline | object | `{"data":""}` | The greptimedb pipeline for logs collection |
-| monitoring.standalone | object | `{}` | Configure the standalone instance for storing monitoring data |
+| monitoring.standalone | object | `{"datanodeStorage":{"dataHome":"/data/greptimedb","fs":{"annotations":{},"labels":{},"mountPath":"/data/greptimedb","storageClassName":null,"storageRetainPolicy":"Retain","storageSize":"50Gi","useEmptyDir":false}},"objectStorage":{"azblob":{},"cache":{},"credentials":{"existingSecretName":""},"gcs":{},"oss":{},"s3":{}},"podTemplate":{"affinity":{},"annotations":{},"hostNetwork":false,"imagePullSecrets":[],"labels":{},"main":{"args":[],"command":[],"env":[],"envFrom":[],"extraArgs":[],"image":"","livenessProbe":{},"readinessProbe":{},"resources":{},"securityContext":{},"startupProbe":{},"volumeMounts":[]},"nodeSelector":{},"securityContext":{},"serviceAccountName":"","tolerations":[],"volumes":[]}}` | Configure the standalone instance for storing monitoring data |
+| monitoring.standalone.datanodeStorage.dataHome | string | `"/data/greptimedb"` | The dataHome directory, default is "/data/greptimedb/" |
+| monitoring.standalone.datanodeStorage.fs.annotations | object | `{}` | The annotations for the PVC that will be created |
+| monitoring.standalone.datanodeStorage.fs.labels | object | `{}` | The labels for the PVC that will be created |
+| monitoring.standalone.datanodeStorage.fs.mountPath | string | `"/data/greptimedb"` | The data directory of the storage, default is "/data/greptimedb" |
+| monitoring.standalone.datanodeStorage.fs.storageClassName | string | `nil` | Storage class for datanode persistent volume |
+| monitoring.standalone.datanodeStorage.fs.storageRetainPolicy | string | `"Retain"` | Storage retain policy for datanode persistent volume |
+| monitoring.standalone.datanodeStorage.fs.storageSize | string | `"50Gi"` | Storage size for datanode persistent volume |
+| monitoring.standalone.datanodeStorage.fs.useEmptyDir | bool | `false` | The useEmptyDir is a flag to indicate whether to use an empty dir. |
+| monitoring.standalone.objectStorage.azblob | object | `{}` | Configure to use azblob storage. |
+| monitoring.standalone.objectStorage.cache | object | `{}` | Configure to object storage cache. |
+| monitoring.standalone.objectStorage.credentials | object | `{"existingSecretName":""}` | The credentials for the object storage. If not set, the storage uses the default credentials (e.g., IRSA). |
+| monitoring.standalone.objectStorage.credentials.existingSecretName | string | `""` | The existing secret name to get the credentials. |
+| monitoring.standalone.objectStorage.gcs | object | `{}` | Configure to use gcs storage. |
+| monitoring.standalone.objectStorage.oss | object | `{}` | Configure to use oss storage. |
+| monitoring.standalone.objectStorage.s3 | object | `{}` | Configure to use s3 storage. |
+| monitoring.standalone.podTemplate | object | `{"affinity":{},"annotations":{},"hostNetwork":false,"imagePullSecrets":[],"labels":{},"main":{"args":[],"command":[],"env":[],"envFrom":[],"extraArgs":[],"image":"","livenessProbe":{},"readinessProbe":{},"resources":{},"securityContext":{},"startupProbe":{},"volumeMounts":[]},"nodeSelector":{},"securityContext":{},"serviceAccountName":"","tolerations":[],"volumes":[]}` | The pod template for the monitoring standalone |
+| monitoring.standalone.podTemplate.affinity | object | `{}` | The pod affinity |
+| monitoring.standalone.podTemplate.annotations | object | `{}` | The annotations to be created to the pod |
+| monitoring.standalone.podTemplate.hostNetwork | bool | `false` | Enable hostNetwork for the pod |
+| monitoring.standalone.podTemplate.imagePullSecrets | list | `[]` | The image pull secrets |
+| monitoring.standalone.podTemplate.labels | object | `{}` | The labels to be created to the pod |
+| monitoring.standalone.podTemplate.main | object | `{"args":[],"command":[],"env":[],"envFrom":[],"extraArgs":[],"image":"","livenessProbe":{},"readinessProbe":{},"resources":{},"securityContext":{},"startupProbe":{},"volumeMounts":[]}` | The spec of main container |
+| monitoring.standalone.podTemplate.main.args | list | `[]` | The arguments to be passed to the command |
+| monitoring.standalone.podTemplate.main.command | list | `[]` | The command to be executed in the container |
+| monitoring.standalone.podTemplate.main.env | list | `[]` | The environment variables for the container |
+| monitoring.standalone.podTemplate.main.envFrom | list | `[]` | Environment variables from secrets or configmaps to add to the container |
+| monitoring.standalone.podTemplate.main.extraArgs | list | `[]` | The ExtraArgs specifies additional command-line arguments for the container entrypoint |
+| monitoring.standalone.podTemplate.main.image | string | `""` | The standalone image, if not set, it will use the cluster image. |
+| monitoring.standalone.podTemplate.main.livenessProbe | object | `{}` | The config for liveness probe of the main container |
+| monitoring.standalone.podTemplate.main.readinessProbe | object | `{}` | The config for readiness probe of the main container |
+| monitoring.standalone.podTemplate.main.resources | object | `{}` | The resource requirements of the main container |
+| monitoring.standalone.podTemplate.main.securityContext | object | `{}` | The configurations for the main container security context |
+| monitoring.standalone.podTemplate.main.startupProbe | object | `{}` | The config for startup probe of the main container |
+| monitoring.standalone.podTemplate.main.volumeMounts | list | `[]` | The pod volumeMounts |
+| monitoring.standalone.podTemplate.nodeSelector | object | `{}` | The pod node selector |
+| monitoring.standalone.podTemplate.securityContext | object | `{}` | The pod security context |
+| monitoring.standalone.podTemplate.serviceAccountName | string | `""` | The service account name for the pod |
+| monitoring.standalone.podTemplate.tolerations | list | `[]` | The pod tolerations |
+| monitoring.standalone.podTemplate.volumes | list | `[]` | The pod volumes |
 | monitoring.ttl | string | `"30d"` | The default retention time for monitoring data |
 | monitoring.vector | object | `{"registry":"docker.io","repository":"timberio/vector","tag":"0.49.0-debian"}` | Configure vector for logs and metrics collection. |
 | monitoring.vector.registry | string | `"docker.io"` | vector image registry |

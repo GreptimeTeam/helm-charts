@@ -346,15 +346,9 @@ spec:
         {{- if .Values.meta.podTemplate.main.args }}
         args: {{ .Values.meta.podTemplate.main.args | toYaml | nindent 8 }}
         {{- end }}
-        {{- if or .Values.license.enabled .Values.meta.podTemplate.main.extraArgs }}
-        extraArgs:
-        {{- if .Values.license.enabled }}
-        - "--license-file"
-        - {{ .Values.license.mountPath }}/{{ .Values.license.mountFileName }}
-        {{- end }}
         {{- if .Values.meta.podTemplate.main.extraArgs }}
+        extraArgs:
         {{- toYaml .Values.meta.podTemplate.main.extraArgs | nindent 8 }}
-        {{- end }}
         {{- end }}
         {{- if .Values.meta.podTemplate.main.envFrom }}
         envFrom: {{- toYaml .Values.meta.podTemplate.main.envFrom | nindent 8 }}
@@ -368,7 +362,7 @@ spec:
         {{- toYaml .Values.meta.podTemplate.main.volumeMounts | nindent 8 }}
         {{- end }}
         {{- if .Values.license.enabled }}
-        - name: license-secret
+        - name: license
           mountPath: {{ .Values.license.mountPath }}
           readOnly: true
         {{- end }}
@@ -413,7 +407,7 @@ spec:
       {{- toYaml .Values.meta.podTemplate.volumes | nindent 6 }}
       {{- end }}
       {{- if .Values.license.enabled }}
-      - name: license-secret
+      - name: license
         secret:
           {{- if .Values.license.existingSecretName }}
           secretName: {{ .Values.license.existingSecretName }}
@@ -774,18 +768,145 @@ spec:
   monitoring:
     enabled: {{ .Values.monitoring.enabled }}
     ttl: {{ .Values.monitoring.ttl }}
-    {{- $standaloneImage := printf "%s/%s:%s" .Values.image.registry .Values.image.repository .Values.image.tag }}
-    {{- $standalone := deepCopy (default (dict) .Values.monitoring.standalone) }}
-    {{- $standaloneBase := deepCopy (default (dict) (get $standalone "base")) }}
-    {{- $standaloneMain := deepCopy (default (dict) (get $standaloneBase "main")) }}
-    {{- $_ := set $standaloneMain "image" (default $standaloneImage (get $standaloneMain "image")) }}
-    {{- $_ = set $standaloneBase "main" $standaloneMain }}
-    {{- $_ = set $standalone "base" $standaloneBase }}
-    {{- $standaloneFs := get (default (dict) (get $standalone "datanodeStorage")) "fs" }}
-    {{- if and $standaloneFs (kindIs "invalid" $standaloneFs.storageClassName) }}
-    {{- $_ = unset $standaloneFs "storageClassName" }}
-    {{- end }}
-    standalone: {{ $standalone | toYaml | nindent 6 }}
+    standalone:
+      base:
+        {{- with .Values.monitoring.standalone.podTemplate }}
+        main:
+          {{- if .main.image }}
+          image: {{ .main.image }}
+          {{- end }}
+          {{- if .main.command }}
+          command: {{ .main.command | toYaml | nindent 10 }}
+          {{- end }}
+          {{- if .main.args }}
+          args: {{ .main.args | toYaml | nindent 10 }}
+          {{- end }}
+          {{- if .main.extraArgs }}
+          extraArgs: {{ .main.extraArgs | toYaml | nindent 10 }}
+          {{- end }}
+          {{- if .main.envFrom }}
+          envFrom: {{- toYaml .main.envFrom | nindent 10 }}
+          {{- end }}
+          {{- if .main.env }}
+          env: {{- toYaml .main.env | nindent 10 }}
+          {{- end }}
+          {{- if or $.Values.license.enabled .main.volumeMounts }}
+          volumeMounts:
+          {{- if .main.volumeMounts }}
+          {{- toYaml .main.volumeMounts | nindent 10 }}
+          {{- end }}
+          {{- if $.Values.license.enabled }}
+          - name: license
+            mountPath: {{ $.Values.license.mountPath }}
+            readOnly: true
+          {{- end }}
+          {{- end }}
+          resources: {{- toYaml .main.resources | nindent 12 }}
+          {{- if .main.startupProbe }}
+          startupProbe: {{- toYaml .main.startupProbe | nindent 12 }}
+          {{- end }}
+          {{- if .main.readinessProbe }}
+          readinessProbe: {{- toYaml .main.readinessProbe | nindent 12 }}
+          {{- end }}
+          {{- if .main.livenessProbe }}
+          livenessProbe: {{- toYaml .main.livenessProbe | nindent 12 }}
+          {{- end }}
+          {{- if .main.securityContext }}
+          securityContext: {{ .main.securityContext | toYaml | nindent 12 }}
+          {{- end }}
+        {{- if .annotations }}
+        annotations: {{ .annotations | toYaml | nindent 10 }}
+        {{- end }}
+        {{- if .labels }}
+        labels: {{ .labels | toYaml | nindent 10 }}
+        {{- end }}
+        {{- if .nodeSelector }}
+        nodeSelector: {{ .nodeSelector | toYaml | nindent 10 }}
+        {{- end }}
+        {{- if .tolerations }}
+        tolerations: {{ .tolerations | toYaml | nindent 10 }}
+        {{- end }}
+        {{- if .affinity }}
+        affinity: {{ .affinity | toYaml | nindent 10 }}
+        {{- end }}
+        {{- if or $.Values.license.enabled .volumes }}
+        volumes:
+        {{- if .volumes }}
+        {{- toYaml .volumes | nindent 8 }}
+        {{- end }}
+        {{- if $.Values.license.enabled }}
+        - name: license
+          secret:
+            {{- if $.Values.license.existingSecretName }}
+            secretName: {{ $.Values.license.existingSecretName }}
+            {{- else }}
+            secretName: {{ default (printf "%s-license" $.Release.Name) $.Values.license.secretName }}
+            {{- end }}
+        {{- end }}
+        {{- end }}
+        {{- if .imagePullSecrets }}
+        imagePullSecrets: {{ .imagePullSecrets | toYaml | nindent 10 }}
+        {{- end }}
+        {{- if .serviceAccountName }}
+        serviceAccountName: {{ .serviceAccountName }}
+        {{- end }}
+        {{- if .hostNetwork }}
+        hostNetwork: {{ .hostNetwork }}
+        {{- end }}
+        {{- if .securityContext }}
+        securityContext: {{ .securityContext | toYaml | nindent 10 }}
+        {{- end }}
+        {{- end }}
+      {{- if .Values.monitoring.standalone.datanodeStorage }}
+      datanodeStorage:
+        dataHome: {{ .Values.monitoring.standalone.datanodeStorage.dataHome }}
+        fs:
+          {{- if not (kindIs "invalid" .Values.monitoring.standalone.datanodeStorage.fs.storageClassName) }}
+          storageClassName: {{ .Values.monitoring.standalone.datanodeStorage.fs.storageClassName | quote }}
+          {{- end }}
+          storageSize: {{ .Values.monitoring.standalone.datanodeStorage.fs.storageSize }}
+          storageRetainPolicy: {{ .Values.monitoring.standalone.datanodeStorage.fs.storageRetainPolicy }}
+          mountPath: {{ .Values.monitoring.standalone.datanodeStorage.fs.mountPath }}
+          {{- if .Values.monitoring.standalone.datanodeStorage.fs.labels }}
+          labels: {{ .Values.monitoring.standalone.datanodeStorage.fs.labels | toYaml | nindent 12 }}
+          {{- end }}
+          {{- if .Values.monitoring.standalone.datanodeStorage.fs.annotations }}
+          annotations: {{ .Values.monitoring.standalone.datanodeStorage.fs.annotations | toYaml | nindent 12 }}
+          {{- end }}
+          useEmptyDir: {{ .Values.monitoring.standalone.datanodeStorage.fs.useEmptyDir }}
+      {{- end }}
+      {{- $standaloneObjectStorage := .Values.monitoring.standalone.objectStorage }}
+      {{- if and $standaloneObjectStorage (or $standaloneObjectStorage.s3 $standaloneObjectStorage.oss $standaloneObjectStorage.gcs $standaloneObjectStorage.azblob) }}
+      objectStorage:
+        {{- if $standaloneObjectStorage.s3 }}
+        s3: {{- toYaml $standaloneObjectStorage.s3 | nindent 10 }}
+          {{- if and $standaloneObjectStorage.credentials $standaloneObjectStorage.credentials.existingSecretName }}
+          secretName: {{ $standaloneObjectStorage.credentials.existingSecretName }}
+          {{- end }}
+        {{- else if $standaloneObjectStorage.oss }}
+        oss: {{- toYaml $standaloneObjectStorage.oss | nindent 10 }}
+          {{- if and $standaloneObjectStorage.credentials $standaloneObjectStorage.credentials.existingSecretName }}
+          secretName: {{ $standaloneObjectStorage.credentials.existingSecretName }}
+          {{- end }}
+        {{- else if $standaloneObjectStorage.gcs }}
+        gcs: {{- toYaml $standaloneObjectStorage.gcs | nindent 10 }}
+          {{- if and $standaloneObjectStorage.credentials $standaloneObjectStorage.credentials.existingSecretName }}
+          secretName: {{ $standaloneObjectStorage.credentials.existingSecretName }}
+          {{- end }}
+        {{- else if $standaloneObjectStorage.azblob }}
+        azblob: {{- toYaml $standaloneObjectStorage.azblob | nindent 10 }}
+          {{- if and $standaloneObjectStorage.credentials $standaloneObjectStorage.credentials.existingSecretName }}
+          secretName: {{ $standaloneObjectStorage.credentials.existingSecretName }}
+          {{- end }}
+        {{- end }}
+        {{- if $standaloneObjectStorage.cache }}
+        {{- $standaloneCache := deepCopy $standaloneObjectStorage.cache }}
+        {{- if and $standaloneCache.fs (kindIs "invalid" $standaloneCache.fs.storageClassName) }}
+        {{- $_ := unset $standaloneCache.fs "storageClassName" }}
+        {{- end }}
+        cache: {{- toYaml $standaloneCache | nindent 10 }}
+        {{- end }}
+      {{- end }}
     {{- if .Values.monitoring.logsCollection.pipeline.data }}
     logsCollection:
       pipeline:

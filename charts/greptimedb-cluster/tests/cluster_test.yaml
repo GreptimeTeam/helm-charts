@@ -166,15 +166,9 @@ tests:
         mountFileName: current
     asserts:
       - contains:
-          path: spec.meta.template.main.extraArgs
-          content: "--license-file"
-      - contains:
-          path: spec.meta.template.main.extraArgs
-          content: "/etc/greptimedb/license/current"
-      - contains:
           path: spec.meta.template.main.volumeMounts
           content:
-            name: license-secret
+            name: license
             mountPath: /etc/greptimedb/license
             readOnly: true
 

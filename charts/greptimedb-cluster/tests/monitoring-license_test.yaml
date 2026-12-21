@@ -1,0 +1,81 @@
+suite: monitoring standalone license tests
+templates:
+  - cluster.yaml
+tests:
+  - it: should mount license to monitoring standalone when license is enabled
+    release:
+      name: mycluster
+    set:
+      monitoring:
+        enabled: true
+      license:
+        enabled: true
+    asserts:
+      - equal:
+          path: spec.monitoring.standalone.base.main.volumeMounts[0].name
+          value: license
+      - equal:
+          path: spec.monitoring.standalone.base.main.volumeMounts[0].mountPath
+          value: /greptime/license
+      - equal:
+          path: spec.monitoring.standalone.base.main.volumeMounts[0].readOnly
+          value: true
+      - equal:
+          path: spec.monitoring.standalone.base.volumes[0].name
+          value: license
+      - equal:
+          path: spec.monitoring.standalone.base.volumes[0].secret.secretName
+          value: mycluster-license
+
+  - it: should use existingSecretName for monitoring standalone license
+    set:
+      monitoring:
+        enabled: true
+      license:
+        enabled: true
+        existingSecretName: my-existing-license
+    asserts:
+      - equal:
+          path: spec.monitoring.standalone.base.volumes[0].secret.secretName
+          value: my-existing-license
+
+  - it: should not mount license to monitoring standalone when license is disabled
+    set:
+      monitoring:
+        enabled: true
+      license:
+        enabled: false
+    asserts:
+      - notExists:
+          path: spec.monitoring.standalone.base.volumes
+      - notExists:
+          path: spec.monitoring.standalone.base.main.volumeMounts
+
+  - it: should append license to user-provided monitoring podTemplate volumeMounts
+    set:
+      monitoring:
+        enabled: true
+        standalone:
+          podTemplate:
+            main:
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+            volumes:
+              - name: data
+                emptyDir: {}
+      license:
+        enabled: true
+    asserts:
+      - equal:
+          path: spec.monitoring.standalone.base.main.volumeMounts[0].name
+          value: data
+      - equal:
+          path: spec.monitoring.standalone.base.main.volumeMounts[1].name
+          value: license
+      - equal:
+          path: spec.monitoring.standalone.base.volumes[0].name
+          value: data
+      - equal:
+          path: spec.monitoring.standalone.base.volumes[1].name
+          value: license
