@@ -1300,74 +1300,150 @@ monitoring:
   ttl: 30d
 
   # -- Configure the standalone instance for storing monitoring data
-  standalone: {}
-#    base:
-#      main:
-#        # -- The standalone image, if not set, it will use the cluster image.
-#        image: ""
+  standalone:
+    # -- The pod template for the monitoring standalone
+    base:
+      # -- The spec of main container
+      main:
+        # -- The standalone image, if not set, it will use the cluster image.
+        image: ""
 
-#        resources:
-#          # -- The requested resources for monitoring
-#          requests: {}
-#            cpu: 500m
-#            memory: 512Mi
+        # -- The resource requirements of the main container
+        resources: {}
+        # -- The requested resources for the container
+        #  requests:
+        #    cpu: 500m
+        #    memory: 512Mi
 
-#          # -- The resources limits for monitoring
-#          limits: {}
-#            cpu: "1"
-#            memory: "1Gi"
+        # -- The resources limits for the container
+        #  limits:
+        #    cpu: "1"
+        #    memory: "1Gi"
 
-#        # -- The environment variables for the container
-#        env: []
+        # -- The environment variables for the container
+        env: []
 
-#        # -- The command to be executed in the container
-#        command: []
+        # -- The command to be executed in the container
+        command: []
 
-#        # -- The arguments to be passed to the command
-#        args: []
+        # -- Environment variables from secrets or configmaps to add to the container
+        envFrom: []
 
-#      # -- The annotations to be created to the pod for monitoring
-#      annotations: {}
+        # -- The arguments to be passed to the command
+        args: []
 
-#      # -- The standalone instance image pull secrets
-#      imagePullSecrets: []
-#        - name: "image-pull-secret"
+        # -- The ExtraArgs specifies additional command-line arguments for the container entrypoint
+        extraArgs: []
 
-#      # -- The labels to be created to the pod for monitoring
-#      labels: {}
+        # -- The pod volumeMounts
+        volumeMounts: []
 
-#      # -- The pod node selector for monitoring
-#      nodeSelector: {}
+        # -- The config for startup probe of the main container
+        startupProbe: {}
 
-#      # -- The pod tolerations for monitoring
-#      tolerations: []
+        # -- The config for readiness probe of the main container
+        readinessProbe: {}
 
-#      # -- The pod affinity for monitoring
-#      affinity: {}
+        # -- The config for liveness probe of the main container
+        livenessProbe: {}
 
-#      # -- The global service account for monitoring
-#      serviceAccountName: ""
-#      # -- Enable hostNetwork for the pod
-#      hostNetwork: false
+        # -- The configurations for the main container security context
+        securityContext: {}
 
-#     datanodeStorage:
-#       fs:
-#         # -- Storage class for datanode persistent volume
-#         storageClassName: null
-#         # -- Storage size for datanode persistent volume
-#         storageSize: 50Gi
-#         # -- Storage retain policy for datanode persistent volume
-#         storageRetainPolicy: Retain
-#         # -- The dataHome directory, default is "/data/greptimedb/"
-#         dataHome: "/data/greptimedb"
-#         # -- The data directory of the storage, default is "/data/greptimedb"
-#         mountPath: "/data/greptimedb"
-#         # -- The labels for the PVC that will be created
-#         labels: {}
-#         # -- The annotations for the PVC that will be created
-#         annotations: {}
-#         # -- The useEmptyDir is a flag to indicate whether to use an empty dir.
-#         useEmptyDir: false
+      # -- The annotations to be created to the pod
+      annotations: {}
+
+      # -- The labels to be created to the pod
+      labels: {}
+
+      # -- The pod node selector
+      nodeSelector: {}
+
+      # -- The pod tolerations
+      tolerations: []
+
+      # -- The pod affinity
+      affinity: {}
+
+      # -- The pod volumes
+      volumes: []
+
+      # -- The image pull secrets
+      imagePullSecrets: []
+      #  - name: "image-pull-secret"
+
+      # -- The service account name for the pod
+      serviceAccountName: ""
+
+      # -- Enable hostNetwork for the pod
+      hostNetwork: false
+
+      # -- The pod security context
+      securityContext: {}
+
+    datanodeStorage:
+      # -- The dataHome directory, default is "/data/greptimedb/"
+      dataHome: "/data/greptimedb"
+      fs:
+        # -- Storage class for datanode persistent volume
+        storageClassName: null
+        # -- Storage size for datanode persistent volume
+        storageSize: 30Gi
+        # -- Storage retain policy for datanode persistent volume
+        storageRetainPolicy: Retain
+        # -- The data directory of the storage, default is "/data/greptimedb"
+        mountPath: "/data/greptimedb"
+        # -- The labels for the PVC that will be created
+        labels: {}
+        # -- The annotations for the PVC that will be created
+        annotations: {}
+        # -- The useEmptyDir is a flag to indicate whether to use an empty dir.
+        useEmptyDir: false
+
+    objectStorage:
+      # -- The credentials for the object storage. If not set, the storage uses the default credentials (e.g., IRSA).
+      credentials:
+        # -- The existing secret name to get the credentials.
+        existingSecretName: ""
+
+      # -- Configure to use s3 storage.
+      s3: {}
+      #  bucket: "bucket-name"
+      #  region: "us-west-2"
+      #  root: "mycluster-monitoring"
+      #  endpoint: "s3.us-west-2.amazonaws.com"
+      #  enableVirtualHostStyle: false
+
+      # -- Configure to use oss storage.
+      oss: {}
+      #  bucket: "bucket-name"
+      #  region: "cn-hangzhou"
+      #  root: "mycluster-monitoring"
+      #  endpoint: "oss-cn-hangzhou.aliyuncs.com"
+
+      # -- Configure to use gcs storage.
+      gcs: {}
+      #  bucket: "bucket-name"
+      #  scope: ""
+      #  root: "mycluster-monitoring"
+      #  endpoint: "https://storage.googleapis.com"
+
+      # -- Configure to use azblob storage.
+      azblob: {}
+      #  container: ""
+      #  endpoint: ""
+      #  root: "mycluster-monitoring"
+
+      # -- Configure to object storage cache.
+      cache: {}
+      #  cacheCapacity: "20GiB"
+      #  fs:
+      #    storageClassName: null
+      #    name: cache
+      #    storageSize: 20Gi
+      #    mountPath: /cache
+      #    labels: {}
+      #    annotations: {}
 
   # -- Configure the logs collection
   logsCollection:

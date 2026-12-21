@@ -2,25 +2,16 @@ suite: monitoring standalone image tests
 templates:
   - cluster.yaml
 tests:
-  - it: should use the cluster image for monitoring standalone by default
+  - it: should not render the image by default (the operator follows the cluster image)
     set:
-      image:
-        registry: quay.io
-        repository: greptime/greptimedb
-        tag: v1.2.3
       monitoring:
         enabled: true
     asserts:
-      - equal:
+      - notExists:
           path: spec.monitoring.standalone.base.main.image
-          value: "quay.io/greptime/greptimedb:v1.2.3"
 
-  - it: should use the explicit monitoring standalone image
+  - it: should render the explicit monitoring standalone image
     set:
-      image:
-        registry: quay.io
-        repository: greptime/greptimedb
-        tag: v1.2.3
       monitoring:
         enabled: true
         standalone:
@@ -37,12 +28,8 @@ tests:
           path: spec.monitoring.standalone.base.labels.purpose
           value: monitoring
 
-  - it: should use the cluster image when monitoring standalone image is empty
+  - it: should not render an empty monitoring standalone image
     set:
-      image:
-        registry: quay.io
-        repository: greptime/greptimedb
-        tag: v1.2.3
       monitoring:
         enabled: true
         standalone:
@@ -50,21 +37,61 @@ tests:
             main:
               image: ""
     asserts:
-      - equal:
+      - notExists:
           path: spec.monitoring.standalone.base.main.image
-          value: "quay.io/greptime/greptimedb:v1.2.3"
 
-  - it: should use the cluster image when monitoring standalone base is null
+  - it: should not render the image when monitoring standalone base is null
     set:
-      image:
-        registry: quay.io
-        repository: greptime/greptimedb
-        tag: v1.2.3
       monitoring:
         enabled: true
         standalone:
           base: null
     asserts:
-      - equal:
+      - notExists:
           path: spec.monitoring.standalone.base.main.image
-          value: "quay.io/greptime/greptimedb:v1.2.3"
+
+  - it: should render the monitoring standalone objectStorage
+    set:
+      monitoring:
+        enabled: true
+        standalone:
+          objectStorage:
+            s3:
+              bucket: greptime-enterprise
+              region: ap-northeast-1
+              root: greptimedb-monitor-data
+    asserts:
+      - equal:
+          path: spec.monitoring.standalone.objectStorage.s3.bucket
+          value: greptime-enterprise
+      - equal:
+          path: spec.monitoring.standalone.objectStorage.s3.region
+          value: ap-northeast-1
+      - equal:
+          path: spec.monitoring.standalone.objectStorage.s3.root
+          value: greptimedb-monitor-data
+
+  - it: should not render the monitoring standalone objectStorage by default
+    set:
+      monitoring:
+        enabled: true
+    asserts:
+      - notExists:
+          path: spec.monitoring.standalone.objectStorage
+
+  - it: should set the provider secretName from existingSecretName
+    set:
+      monitoring:
+        enabled: true
+        standalone:
+          objectStorage:
+            credentials:
+              existingSecretName: my-storage-secret
+            s3:
+              bucket: greptime-enterprise
+              region: ap-northeast-1
+              root: greptimedb-monitor-data
+    asserts:
+      - equal:
+          path: spec.monitoring.standalone.objectStorage.s3.secretName
+          value: my-storage-secret
