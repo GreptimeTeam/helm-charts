@@ -106,41 +106,41 @@ spec:
             - containerPort: {{ .Values.postgresServicePort }}
               name: postgres
               protocol: TCP
-          {{- if .Values.probes.startup.enabled }}
+          {{- with .Values.probes }}
+          {{- if .startup.enabled }}
           startupProbe:
             httpGet:
-              path: {{ .Values.probes.startup.path }}
-              port: {{ .Values.httpServicePort }}
+              path: {{ .startup.path }}
+              port: {{ $.Values.httpServicePort }}
               scheme: HTTP
-            initialDelaySeconds: {{ .Values.probes.startup.initialDelaySeconds }}
-            periodSeconds: {{ .Values.probes.startup.periodSeconds }}
-            timeoutSeconds: {{ .Values.probes.startup.timeoutSeconds }}
-            successThreshold: {{ .Values.probes.startup.successThreshold }}
-            failureThreshold: {{ .Values.probes.startup.failureThreshold }}
+            initialDelaySeconds: {{ .startup.initialDelaySeconds }}
+            periodSeconds: {{ .startup.periodSeconds }}
+            timeoutSeconds: {{ .startup.timeoutSeconds }}
+            failureThreshold: {{ .startup.failureThreshold }}
           {{- end }}
-          {{- if .Values.probes.liveness.enabled }}
+          {{- if .liveness.enabled }}
           livenessProbe:
             httpGet:
-              path: {{ .Values.probes.liveness.path }}
-              port: {{ .Values.httpServicePort }}
+              path: {{ .liveness.path }}
+              port: {{ $.Values.httpServicePort }}
               scheme: HTTP
-            initialDelaySeconds: {{ .Values.probes.liveness.initialDelaySeconds }}
-            periodSeconds: {{ .Values.probes.liveness.periodSeconds }}
-            timeoutSeconds: {{ .Values.probes.liveness.timeoutSeconds }}
-            successThreshold: {{ .Values.probes.liveness.successThreshold }}
-            failureThreshold: {{ .Values.probes.liveness.failureThreshold }}
+            initialDelaySeconds: {{ .liveness.initialDelaySeconds }}
+            periodSeconds: {{ .liveness.periodSeconds }}
+            timeoutSeconds: {{ .liveness.timeoutSeconds }}
+            failureThreshold: {{ .liveness.failureThreshold }}
           {{- end }}
-          {{- if .Values.probes.readiness.enabled }}
+          {{- if .readiness.enabled }}
           readinessProbe:
             httpGet:
-              path: {{ .Values.probes.readiness.path }}
-              port: {{ .Values.httpServicePort }}
+              path: {{ .readiness.path }}
+              port: {{ $.Values.httpServicePort }}
               scheme: HTTP
-            initialDelaySeconds: {{ .Values.probes.readiness.initialDelaySeconds }}
-            periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
-            timeoutSeconds: {{ .Values.probes.readiness.timeoutSeconds }}
-            successThreshold: {{ .Values.probes.readiness.successThreshold }}
-            failureThreshold: {{ .Values.probes.readiness.failureThreshold }}
+            initialDelaySeconds: {{ .readiness.initialDelaySeconds }}
+            periodSeconds: {{ .readiness.periodSeconds }}
+            timeoutSeconds: {{ .readiness.timeoutSeconds }}
+            successThreshold: {{ .readiness.successThreshold }}
+            failureThreshold: {{ .readiness.failureThreshold }}
+          {{- end }}
           {{- end }}
           {{- if or .Values.env .Values.auth.enabled }}
           env:

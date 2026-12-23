@@ -120,14 +120,13 @@ helm uninstall greptimedb-standalone -n default
 | podLabels | object | `{}` | Extra pod labels to add |
 | podSecurityContext | object | `{}` | Security context to apply to the pod |
 | postgresServicePort | int | `4003` | GreptimeDB postgres service port |
-| probes | object | `{"liveness":{"enabled":true,"failureThreshold":10,"initialDelaySeconds":0,"path":"/health","periodSeconds":5,"successThreshold":1,"timeoutSeconds":1},"readiness":{"enabled":true,"failureThreshold":10,"initialDelaySeconds":0,"path":"/health","periodSeconds":5,"successThreshold":1,"timeoutSeconds":1},"startup":{"enabled":true,"failureThreshold":60,"initialDelaySeconds":0,"path":"/health","periodSeconds":5,"successThreshold":1,"timeoutSeconds":1}}` | Startup, liveness, and readiness probes for the GreptimeDB container. The probes use the HTTP `/health` endpoint on `httpServicePort`. |
-| probes.liveness | object | `{"enabled":true,"failureThreshold":10,"initialDelaySeconds":0,"path":"/health","periodSeconds":5,"successThreshold":1,"timeoutSeconds":1}` | Liveness probe configuration. If it fails, the container is restarted. |
+| probes | object | `{"liveness":{"enabled":true,"failureThreshold":10,"initialDelaySeconds":0,"path":"/health","periodSeconds":5,"timeoutSeconds":1},"readiness":{"enabled":true,"failureThreshold":10,"initialDelaySeconds":0,"path":"/health","periodSeconds":5,"successThreshold":1,"timeoutSeconds":1},"startup":{"enabled":true,"failureThreshold":60,"initialDelaySeconds":0,"path":"/health","periodSeconds":5,"timeoutSeconds":1}}` | Startup, liveness, and readiness probes for the GreptimeDB container. The probes use the HTTP `/health` endpoint on `httpServicePort`. |
+| probes.liveness | object | `{"enabled":true,"failureThreshold":10,"initialDelaySeconds":0,"path":"/health","periodSeconds":5,"timeoutSeconds":1}` | Liveness probe configuration. If it fails, the container is restarted. |
 | probes.liveness.enabled | bool | `true` | Enable the liveness probe |
 | probes.liveness.failureThreshold | int | `10` | Minimum consecutive failures for the probe to be considered failed |
 | probes.liveness.initialDelaySeconds | int | `0` | Number of seconds after the container has started before the probe is initiated |
 | probes.liveness.path | string | `"/health"` | The HTTP path to probe |
 | probes.liveness.periodSeconds | int | `5` | How often (in seconds) to perform the probe |
-| probes.liveness.successThreshold | int | `1` | Minimum consecutive successes for the probe to be considered successful |
 | probes.liveness.timeoutSeconds | int | `1` | Number of seconds after which the probe times out |
 | probes.readiness | object | `{"enabled":true,"failureThreshold":10,"initialDelaySeconds":0,"path":"/health","periodSeconds":5,"successThreshold":1,"timeoutSeconds":1}` | Readiness probe configuration. If it fails, the container is removed from service endpoints. |
 | probes.readiness.enabled | bool | `true` | Enable the readiness probe |
@@ -137,13 +136,12 @@ helm uninstall greptimedb-standalone -n default
 | probes.readiness.periodSeconds | int | `5` | How often (in seconds) to perform the probe |
 | probes.readiness.successThreshold | int | `1` | Minimum consecutive successes for the probe to be considered successful |
 | probes.readiness.timeoutSeconds | int | `1` | Number of seconds after which the probe times out |
-| probes.startup | object | `{"enabled":true,"failureThreshold":60,"initialDelaySeconds":0,"path":"/health","periodSeconds":5,"successThreshold":1,"timeoutSeconds":1}` | Startup probe configuration. The liveness and readiness probes are not started until it succeeds. |
+| probes.startup | object | `{"enabled":true,"failureThreshold":60,"initialDelaySeconds":0,"path":"/health","periodSeconds":5,"timeoutSeconds":1}` | Startup probe configuration. The liveness and readiness probes are not started until it succeeds. |
 | probes.startup.enabled | bool | `true` | Enable the startup probe |
 | probes.startup.failureThreshold | int | `60` | Minimum consecutive failures for the probe to be considered failed. The startup probe can try up to `periodSeconds × failureThreshold` seconds (60 × 5 = 300s by default). A standalone instance with a large WAL may need a larger value. |
 | probes.startup.initialDelaySeconds | int | `0` | Number of seconds after the container has started before the probe is initiated |
 | probes.startup.path | string | `"/health"` | The HTTP path to probe |
 | probes.startup.periodSeconds | int | `5` | How often (in seconds) to perform the probe |
-| probes.startup.successThreshold | int | `1` | Minimum consecutive successes for the probe to be considered successful |
 | probes.startup.timeoutSeconds | int | `1` | Number of seconds after which the probe times out |
 | resources | object | `{}` | Resource requests and limits for the container |
 | securityContext | object | `{}` | Security context to apply to the container |

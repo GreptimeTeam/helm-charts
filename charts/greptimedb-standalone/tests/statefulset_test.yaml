@@ -349,6 +349,9 @@ tests:
           path: spec.template.spec.containers[0].startupProbe.failureThreshold
           value: 60
         template: statefulset.yaml
+      - isNull:
+          path: spec.template.spec.containers[0].startupProbe.successThreshold
+        template: statefulset.yaml
       - equal:
           path: spec.template.spec.containers[0].livenessProbe.httpGet.path
           value: /health
@@ -361,6 +364,9 @@ tests:
           path: spec.template.spec.containers[0].livenessProbe.failureThreshold
           value: 10
         template: statefulset.yaml
+      - isNull:
+          path: spec.template.spec.containers[0].livenessProbe.successThreshold
+        template: statefulset.yaml
       - equal:
           path: spec.template.spec.containers[0].readinessProbe.httpGet.path
           value: /health
@@ -372,6 +378,10 @@ tests:
       - equal:
           path: spec.template.spec.containers[0].readinessProbe.failureThreshold
           value: 10
+        template: statefulset.yaml
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.successThreshold
+          value: 1
         template: statefulset.yaml
 
   - it: should use custom httpServicePort for probes
@@ -405,6 +415,20 @@ tests:
       probes.startup.enabled: false
       probes.liveness.enabled: false
       probes.readiness.enabled: false
+    asserts:
+      - isNull:
+          path: spec.template.spec.containers[0].startupProbe
+        template: statefulset.yaml
+      - isNull:
+          path: spec.template.spec.containers[0].livenessProbe
+        template: statefulset.yaml
+      - isNull:
+          path: spec.template.spec.containers[0].readinessProbe
+        template: statefulset.yaml
+
+  - it: should not render probes when the probes value is absent
+    set:
+      probes: null
     asserts:
       - isNull:
           path: spec.template.spec.containers[0].startupProbe
