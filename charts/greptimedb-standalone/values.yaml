@@ -35,6 +35,58 @@ command: []
 # -- The container args
 args: []
 
+# -- Startup, liveness, and readiness probes for the GreptimeDB container.
+# The probes use the HTTP `/health` endpoint on `httpServicePort`.
+probes:
+  # -- Startup probe configuration. The liveness and readiness probes are not started until it succeeds.
+  startup:
+    # -- Enable the startup probe
+    enabled: true
+    # -- The HTTP path to probe
+    path: /health
+    # -- Number of seconds after the container has started before the probe is initiated
+    initialDelaySeconds: 0
+    # -- How often (in seconds) to perform the probe
+    periodSeconds: 5
+    # -- Number of seconds after which the probe times out
+    timeoutSeconds: 1
+    # -- Minimum consecutive failures for the probe to be considered failed.
+    # The startup probe can try up to `periodSeconds × failureThreshold` seconds (60 × 5 = 300s by default).
+    # A standalone instance with a large WAL may need a larger value.
+    failureThreshold: 60
+
+  # -- Liveness probe configuration. If it fails, the container is restarted.
+  liveness:
+    # -- Enable the liveness probe
+    enabled: true
+    # -- The HTTP path to probe
+    path: /health
+    # -- Number of seconds after the container has started before the probe is initiated
+    initialDelaySeconds: 0
+    # -- How often (in seconds) to perform the probe
+    periodSeconds: 5
+    # -- Number of seconds after which the probe times out
+    timeoutSeconds: 1
+    # -- Minimum consecutive failures for the probe to be considered failed
+    failureThreshold: 10
+
+  # -- Readiness probe configuration. If it fails, the container is removed from service endpoints.
+  readiness:
+    # -- Enable the readiness probe
+    enabled: true
+    # -- The HTTP path to probe
+    path: /health
+    # -- Number of seconds after the container has started before the probe is initiated
+    initialDelaySeconds: 0
+    # -- How often (in seconds) to perform the probe
+    periodSeconds: 5
+    # -- Number of seconds after which the probe times out
+    timeoutSeconds: 1
+    # -- Minimum consecutive successes for the probe to be considered successful
+    successThreshold: 1
+    # -- Minimum consecutive failures for the probe to be considered failed
+    failureThreshold: 10
+
 # -- Enable hostNetwork for the pod
 hostNetwork: false
 
