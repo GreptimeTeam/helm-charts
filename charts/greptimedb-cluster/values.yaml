@@ -79,8 +79,6 @@ base:
 #        timeoutSeconds: 1
 #        # -- The period seconds for the startup probe
 #        periodSeconds: 10
-#        # -- The success threshold for the startup probe
-#        successThreshold: 1
 #        # -- The failure threshold for the startup probe
 #        failureThreshold: 3
 
@@ -115,8 +113,6 @@ base:
 #        timeoutSeconds: 1
 #        # -- The period seconds for the readiness probe
 #        periodSeconds: 10
-#        # -- The success threshold for the readiness probe
-#        successThreshold: 1
 #        # -- The failure threshold for the readiness probe
 #        failureThreshold: 3
 
@@ -204,8 +200,6 @@ frontend:
 #        timeoutSeconds: 1
 #        # -- The period seconds for the startup probe
 #        periodSeconds: 10
-#        # -- The success threshold for the startup probe
-#        successThreshold: 1
 #        # -- The failure threshold for the startup probe
 #        failureThreshold: 3
 
@@ -240,8 +234,6 @@ frontend:
 #        timeoutSeconds: 1
 #        # -- The period seconds for the readiness probe
 #        periodSeconds: 10
-#        # -- The success threshold for the readiness probe
-#        successThreshold: 1
 #        # -- The failure threshold for the readiness probe
 #        failureThreshold: 3
 
@@ -395,8 +387,6 @@ meta:
 #        timeoutSeconds: 1
 #        # -- The period seconds for the startup probe
 #        periodSeconds: 10
-#        # -- The success threshold for the startup probe
-#        successThreshold: 1
 #        # -- The failure threshold for the startup probe
 #        failureThreshold: 3
 
@@ -431,8 +421,6 @@ meta:
 #        timeoutSeconds: 1
 #        # -- The period seconds for the readiness probe
 #        periodSeconds: 10
-#        # -- The success threshold for the readiness probe
-#        successThreshold: 1
 #        # -- The failure threshold for the readiness probe
 #        failureThreshold: 3
 
@@ -632,8 +620,6 @@ datanode:
 #        timeoutSeconds: 1
 #        # -- The period seconds for the startup probe
 #        periodSeconds: 10
-#        # -- The success threshold for the startup probe
-#        successThreshold: 1
 #        # -- The failure threshold for the startup probe
 #        failureThreshold: 3
 
@@ -668,8 +654,6 @@ datanode:
 #        timeoutSeconds: 1
 #        # -- The period seconds for the readiness probe
 #        periodSeconds: 10
-#        # -- The success threshold for the readiness probe
-#        successThreshold: 1
 #        # -- The failure threshold for the readiness probe
 #        failureThreshold: 3
 
@@ -869,8 +853,6 @@ flownode:
 #        timeoutSeconds: 1
 #        # -- The period seconds for the startup probe
 #        periodSeconds: 10
-#        # -- The success threshold for the startup probe
-#        successThreshold: 1
 #        # -- The failure threshold for the startup probe
 #        failureThreshold: 3
 
@@ -905,8 +887,6 @@ flownode:
 #        timeoutSeconds: 1
 #        # -- The period seconds for the readiness probe
 #        periodSeconds: 10
-#        # -- The success threshold for the readiness probe
-#        successThreshold: 1
 #        # -- The failure threshold for the readiness probe
 #        failureThreshold: 3
 

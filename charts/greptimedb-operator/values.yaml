@@ -94,7 +94,6 @@ livenessProbe:
   initialDelaySeconds: 15
   periodSeconds: 30
   timeoutSeconds: 5
-  successThreshold: 1
   failureThreshold: 5
 
 # -- Configure options for readiness probe
@@ -112,7 +111,6 @@ startupProbe:
   initialDelaySeconds: 0
   periodSeconds: 10
   timeoutSeconds: 5
-  successThreshold: 1
   failureThreshold: 30
 
 # -- Enable leader election for greptimedb operator.

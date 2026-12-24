@@ -2,7 +2,7 @@
 
 The greptimedb-operator Helm chart for Kubernetes.
 
-![Version: 1.3.1](https://img.shields.io/badge/Version-1.3.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.4.0-beta.2](https://img.shields.io/badge/AppVersion-1.4.0--beta.2-informational?style=flat-square)
+![Version: 1.3.2](https://img.shields.io/badge/Version-1.3.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.4.0-beta.2](https://img.shields.io/badge/AppVersion-1.4.0--beta.2-informational?style=flat-square)
 
 ## Source Code
 
@@ -132,7 +132,7 @@ Kubernetes: `>=1.18.0-0`
 | leaderElection.leaseDuration | string | `"15s"` | LeaseDuration is the duration that non-leader candidates will wait to force acquire leadership. |
 | leaderElection.renewDeadline | string | `"10s"` | RenewDeadline is the duration that the acting controlplane will retry refreshing leadership before giving up. |
 | leaderElection.retryPeriod | string | `"2s"` | RetryPeriod is the duration the LeaderElector clients should wait between tries of actions. |
-| livenessProbe | object | `{"enabled":true,"failureThreshold":5,"initialDelaySeconds":15,"periodSeconds":30,"successThreshold":1,"timeoutSeconds":5}` | Configure options for liveness probe |
+| livenessProbe | object | `{"enabled":true,"failureThreshold":5,"initialDelaySeconds":15,"periodSeconds":30,"timeoutSeconds":5}` | Configure options for liveness probe |
 | nameOverride | string | `""` | String to partially override release template name |
 | namespaced | bool | `false` | if `true`, operator will run in a namespaced scope (`Role` and `Rolebinding` will be namespaced too). |
 | nodeSelector | object | `{}` | The operator node selector |
@@ -145,6 +145,6 @@ Kubernetes: `>=1.18.0-0`
 | serviceAccount.annotations | object | `{}` | Annotations to add to the service account |
 | serviceAccount.create | bool | `true` | Specifies whether a service account should be created |
 | serviceAccount.name | string | `""` | The name of the service account to use. If not set and create is true, a name is generated using the fullname template |
-| startupProbe | object | `{"enabled":true,"failureThreshold":30,"initialDelaySeconds":0,"periodSeconds":10,"successThreshold":1,"timeoutSeconds":5}` | Configure options for startup probe |
+| startupProbe | object | `{"enabled":true,"failureThreshold":30,"initialDelaySeconds":0,"periodSeconds":10,"timeoutSeconds":5}` | Configure options for startup probe |
 | tolerations | list | `[]` | The pod tolerations |
 | watchNamespaces | list | `[]` | Restrict reconciliation to the given namespaces; empty means watch all namespaces. Specify multiple namespaces, e.g. ["ns-a", "ns-b"]. |
