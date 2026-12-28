@@ -177,9 +177,14 @@
             "selected": false,
             "text": "meta",
             "value": "meta"
+          },
+          {
+            "selected": false,
+            "text": "flownode",
+            "value": "flownode"
           }
         ],
-        "query": "datanode,frontend,meta",
+        "query": "datanode,frontend,meta,flownode",
         "type": "custom"
       },
       {
