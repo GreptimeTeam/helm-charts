@@ -1,0 +1,99 @@
+suite: Dashboard console logs
+templates:
+  - configmap.yaml
+  - console-configmap.yaml
+  - deployment.yaml
+  - console-init-job.yaml
+tests:
+  - it: connects Vector and the bootstrap job to the instance Monitor DB
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[1].name
+          value: console-vector
+        template: deployment.yaml
+      - equal:
+          path: spec.template.spec.containers[1].env[0].value
+          value: http://mycluster-monitor-standalone.default.svc.cluster.local:4000
+        template: deployment.yaml
+      - equal:
+          path: spec.template.spec.containers[0].env[0].value
+          value: http://mycluster-monitor-standalone.default.svc.cluster.local:4000
+        template: console-init-job.yaml
+      - matchRegex:
+          path: data["table.sql"]
+          pattern: "ttl = '190d'"
+        template: console-configmap.yaml
+      - matchRegex:
+          path: data["vector.yaml"]
+          pattern: 'pipeline_name: dashboard-console-logs'
+        template: console-configmap.yaml
+  - it: works with an existing table and credentials without a setup job
+    set:
+      consoleLogs.existingSecret: test-secret
+      consoleLogs.existingClaim: test-pvc
+      consoleLogs.bootstrap.enabled: false
+      consoleLogs.monitorUrl: https://monitor.example.com/
+    asserts:
+      - hasDocuments:
+          count: 0
+        template: console-init-job.yaml
+      - equal:
+          path: spec.strategy.type
+          value: Recreate
+        template: deployment.yaml
+      - equal:
+          path: spec.template.spec.volumes[1].persistentVolumeClaim.claimName
+          value: test-pvc
+        template: deployment.yaml
+      - equal:
+          path: spec.template.spec.containers[1].env[0].value
+          value: https://monitor.example.com
+        template: deployment.yaml
+      - equal:
+          path: spec.template.spec.containers[1].env[2].valueFrom.secretKeyRef.name
+          value: test-secret
+        template: deployment.yaml
+  - it: disables recording without changing the other application settings
+    set:
+      consoleLogs.enabled: false
+    asserts:
+      - lengthEqual:
+          path: spec.template.spec.containers
+          count: 1
+        template: deployment.yaml
+      - hasDocuments:
+          count: 0
+        template: console-configmap.yaml
+      - hasDocuments:
+          count: 0
+        template: console-init-job.yaml
+      - matchRegex:
+          path: data["config.yaml"]
+          pattern: 'enabled: false'
+        template: configmap.yaml
+      - matchRegex:
+          path: data["config.yaml"]
+          pattern: 'servicePort: 19095'
+        template: configmap.yaml
+  - it: records only local files when no monitor is configured
+    set:
+      config: |
+        consoleLog:
+          logDir: /logs/dashboard
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].volumeMounts[1].mountPath
+          value: /logs/dashboard
+        template: deployment.yaml
+      - lengthEqual:
+          path: spec.template.spec.containers
+          count: 1
+        template: deployment.yaml
+  - it: prevents multiple writers on one claim
+    set:
+      replicaCount: 2
+      consoleLogs.existingClaim: test-pvc
+    asserts:
+      - failedTemplate:
+          errorMessage: consoleLogs.existingClaim requires replicaCount=1
+        template: deployment.yaml

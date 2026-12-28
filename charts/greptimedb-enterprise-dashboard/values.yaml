@@ -19,10 +19,12 @@ config: |
   - name: mycluster
     namespace: default
     type: cluster
-    url: http://mycluster-frontend.default.svc.cluster.local:4000
-    monitoring:
-      greptimedb:
-        url: http://mycluster-monitor-standalone.default.svc.cluster.local:4000
+    settings:
+      basic:
+        url: http://mycluster-frontend.default.svc.cluster.local:4000
+      monitoring:
+        greptimedb:
+          url: http://mycluster-monitor-standalone.default.svc.cluster.local:4000
 
 servicePort: 19095
 
@@ -66,3 +68,22 @@ nodeSelector: {}
 tolerations: []
 
 affinity: {}
+
+consoleLogs:
+  # -- Collect operation logs by default. Set false to stop logging and collection.
+  enabled: true
+  # -- Override the first provisioned instance's monitoring.greptimedb.url.
+  monitorUrl: ""
+  # -- Existing Basic auth Secret with username and password keys, used only by the Job and Vector.
+  existingSecret: ""
+  # -- Dedicated writable PVC for logs and checkpoints. Requires one replica. Defaults to per-pod emptyDir.
+  existingClaim: ""
+  # -- Time to retain console events when creating a new table.
+  ttlDays: 190
+  bootstrap:
+    # -- Create the table and missing pipeline. Disable if the Monitor DB is provisioned separately.
+    enabled: true
+    image: curlimages/curl:8.12.1
+  vector:
+    image: timberio/vector:0.46.1-debian
+    resources: {}

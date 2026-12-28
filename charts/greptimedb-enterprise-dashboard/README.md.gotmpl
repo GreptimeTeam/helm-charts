@@ -7,6 +7,38 @@
 
 The GreptimeDB Enterprise Dashboard is a web-based dashboard for managing GreptimeDB instances.
 
+## Console logs
+
+Use a Dashboard Apiserver image that writes console logs. The chart enables collection by default.
+The first provisioned instance supplies the Monitor DB HTTP endpoint via
+`settings.monitoring.greptimedb.url` (legacy `monitoring.greptimedb.url` also works).
+Without an endpoint the application writes files only. Set `consoleLogs.monitorUrl`
+to override the destination. Use the same Monitor DB for queries and ingestion.
+
+A separate Job creates `public._gt_console_logs` with a 190-day TTL and registers
+`dashboard-console-logs` if missing. It runs independently of the Dashboard Deployment.
+Existing tables and pipelines are preserved. Changing `ttlDays` does not alter an existing table.
+Wait for the Job to complete before testing ingestion. For a preconfigured Monitor DB
+set `consoleLogs.bootstrap.enabled=false` and grant Vector write access only.
+Use an existing Kubernetes Secret with keys `username` and `password` for Basic authentication.
+Restrict access to the table separately for readers of the monitoring SQL endpoint.
+
+Each pod uses an emptyDir for logs and Vector checkpoints unless you specify a dedicated
+writable PVC. An emptyDir does not survive pod replacement. A single replica with an existing
+claim uses the Recreate strategy to avoid concurrent writers. Size the volume for rotated
+logs and the 512 MiB disk buffer. Set `podSecurityContext.fsGroup` as needed for shared access.
+
+```yaml
+consoleLogs:
+  monitorUrl: https://monitor.example.com
+  existingSecret: dashboard-monitor
+  existingClaim: dashboard-logs
+```
+
+To stop recording and collection set `consoleLogs.enabled=false`. An explicit
+`consoleLog.enabled: false` inside the apiserver config also disables collection.
+Neither setting removes existing logs or hides the Console Logs tab.
+
 {{ template "chart.requirementsSection" . }}
 
 {{ template "chart.valuesSection" . }}

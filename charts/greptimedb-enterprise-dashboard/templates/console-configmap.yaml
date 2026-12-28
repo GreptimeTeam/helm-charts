@@ -1,0 +1,21 @@
+{{- if include "enterprise-dashboard.monitorUrl" . }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "enterprise-dashboard.consoleName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "enterprise-dashboard.labels" . | nindent 4 }}
+data:
+  vector.yaml: |
+    {{- tpl (.Files.Get "files/vector.yaml") . | nindent 4 }}
+  {{- if .Values.consoleLogs.bootstrap.enabled }}
+  {{- if lt (.Values.consoleLogs.ttlDays | int) 1 }}{{ fail "consoleLogs.ttlDays must be positive" }}{{ end }}
+  table.sql: |
+    {{- tpl (.Files.Get "files/table.sql") . | nindent 4 }}
+  pipeline.yaml: |
+    {{- .Files.Get "files/pipeline.yaml" | nindent 4 }}
+  init.sh: |
+    {{- .Files.Get "files/init.sh" | nindent 4 }}
+  {{- end }}
+{{- end }}

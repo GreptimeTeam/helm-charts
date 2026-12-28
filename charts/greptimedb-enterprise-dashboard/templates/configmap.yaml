@@ -2,7 +2,14 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: {{ include "enterprise-dashboard.fullname" . }}
-  namespace: {{ .Release.Namespace }}    
+  namespace: {{ .Release.Namespace }}
 data:
   config.yaml: |
+{{- if .Values.consoleLogs.enabled }}
 {{ .Values.config | indent 4 }}
+{{- else }}
+{{- $config := fromYaml .Values.config -}}
+{{- if $config.Error }}{{ fail $config.Error }}{{ end -}}
+{{- $log := set ($config.consoleLog | default dict) "enabled" false -}}
+{{- set $config "consoleLog" $log | toYaml | nindent 4 }}
+{{- end }}

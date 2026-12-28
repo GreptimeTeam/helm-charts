@@ -1,0 +1,35 @@
+data_dir: /vector-data
+sources:
+  console_logs:
+    type: file
+    include: ["/console-logs/console*.log"]
+    read_from: beginning
+    fingerprint:
+      strategy: device_and_inode
+transforms:
+  parse_console_logs:
+    type: remap
+    inputs: [console_logs]
+    drop_on_error: true
+    source: |
+      . = parse_json!(.message)
+      .time = to_unix_timestamp(parse_timestamp!(.time, format: "%+"), unit: "nanoseconds")
+sinks:
+  console_db:
+    type: greptimedb_logs
+    inputs: [parse_console_logs]
+    endpoint: "${MONITOR_URL:?configure the Monitor DB HTTP endpoint}"
+{{- if .Values.consoleLogs.existingSecret }}
+    username: "${MONITOR_USERNAME}"
+    password: "${MONITOR_PASSWORD}"
+{{- end }}
+    table: _gt_console_logs
+    dbname: public
+    pipeline_name: dashboard-console-logs
+    compression: gzip
+    acknowledgements:
+      enabled: true
+    buffer:
+      type: disk
+      max_size: 536870912
+      when_full: block

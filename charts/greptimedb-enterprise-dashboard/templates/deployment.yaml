@@ -1,3 +1,6 @@
+{{- $logs := include "enterprise-dashboard.consoleEnabled" . -}}
+{{- $monitor := include "enterprise-dashboard.monitorUrl" . -}}
+{{- $claim := .Values.consoleLogs.existingClaim -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -7,6 +10,11 @@ metadata:
     {{- include "enterprise-dashboard.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
+  {{- if and $logs $claim }}
+  {{- if ne (.Values.replicaCount | int) 1 }}{{ fail "consoleLogs.existingClaim requires replicaCount=1" }}{{ end }}
+  strategy:
+    type: Recreate
+  {{- end }}
   selector:
     matchLabels:
       {{- include "enterprise-dashboard.selectorLabels" . | nindent 6 }}
@@ -14,8 +22,11 @@ spec:
     metadata:
       annotations:
         app.greptime.io/config-hash: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        {{- if $monitor }}
+        app.greptime.io/console-config-hash: {{ include (print $.Template.BasePath "/console-configmap.yaml") . | sha256sum }}
+        {{- end }}
       {{- with .Values.podAnnotations }}
-        {{- toYaml . | nindent 12 }}
+        {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
         {{- include "enterprise-dashboard.selectorLabels" . | nindent 8 }}
@@ -31,6 +42,20 @@ spec:
         - name: config
           configMap:
             name: {{ include "enterprise-dashboard.fullname" . }}
+        {{- if $logs }}
+        - name: console-data
+          {{- if $claim }}
+          persistentVolumeClaim:
+            claimName: {{ $claim | quote }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        {{- end }}
+        {{- if $monitor }}
+        - name: console-config
+          configMap:
+            name: {{ include "enterprise-dashboard.consoleName" . }}
+        {{- end }}
       containers:
         - name: dashboard-apiserver
           securityContext:
@@ -48,6 +73,31 @@ spec:
             - name: config
               mountPath: /etc/dashboard-apiserver
               readOnly: true
+            {{- if $logs }}
+            - name: console-data
+              mountPath: {{ include "enterprise-dashboard.consoleDir" . | quote }}
+              subPath: logs
+            {{- end }}
+        {{- if $monitor }}
+        - name: console-vector
+          image: {{ .Values.consoleLogs.vector.image | quote }}
+          args: ["--config", "/etc/vector/vector.yaml"]
+          env:
+            {{- include "enterprise-dashboard.consoleEnv" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.consoleLogs.vector.resources | nindent 12 }}
+          volumeMounts:
+            - name: console-config
+              mountPath: /etc/vector
+              readOnly: true
+            - name: console-data
+              mountPath: /console-logs
+              subPath: logs
+              readOnly: true
+            - name: console-data
+              mountPath: /vector-data
+              subPath: vector
+        {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
