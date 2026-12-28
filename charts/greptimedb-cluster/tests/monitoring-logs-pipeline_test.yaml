@@ -1,0 +1,55 @@
+suite: monitoring logs pipeline tests
+templates:
+  - cluster.yaml
+tests:
+  - it: should not render logsCollection by default
+    set:
+      monitoring:
+        enabled: true
+    asserts:
+      - notExists:
+          path: spec.monitoring.logsCollection
+
+  - it: should keep a multi-line pipeline as a string
+    set:
+      monitoring:
+        enabled: true
+        logsCollection:
+          pipeline:
+            data: |
+              processors:
+                - date:
+                    field: timestamp
+                    formats:
+                      - "%Y-%m-%dT%H:%M:%S%.6fZ"
+              transform:
+                # the time index
+                - field: timestamp
+                  type: time
+                  index: timestamp
+    asserts:
+      - equal:
+          path: spec.monitoring.logsCollection.pipeline.data
+          value: |
+            processors:
+              - date:
+                  field: timestamp
+                  formats:
+                    - "%Y-%m-%dT%H:%M:%S%.6fZ"
+            transform:
+              # the time index
+              - field: timestamp
+                type: time
+                index: timestamp
+
+  - it: should keep a single-line pipeline as a string
+    set:
+      monitoring:
+        enabled: true
+        logsCollection:
+          pipeline:
+            data: '{"processors": [], "transform": []}'
+    asserts:
+      - equal:
+          path: spec.monitoring.logsCollection.pipeline.data
+          value: '{"processors": [], "transform": []}'
