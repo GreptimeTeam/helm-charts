@@ -1,0 +1,23 @@
+charts/greptimedb-cluster/Chart.yaml
+  s_005f02d1bb8267::t_26fa83f7967e8a 5
+charts/greptimedb-cluster/README.md
+  s_005f02d1bb8267::t_740442f735b745 5
+charts/greptimedb-cluster/dashboards/greptimedb-cluster-logs.json
+  s_005f02d1bb8267::t_e31d4225c9f046 180-184,187
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b8e4c9c7064d44726c5776784c81a55e724b3996",
+  "prompts": {},
+  "sessions": {
+    "s_005f02d1bb8267": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bae2-b3b5-7ff3-a1b1-5793c8b2b37d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "WenyXu <wenymedia@gmail.com>"
+    }
+  }
+}
