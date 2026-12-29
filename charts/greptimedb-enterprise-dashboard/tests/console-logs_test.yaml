@@ -32,7 +32,12 @@ tests:
       consoleLogs.existingSecret: test-secret
       consoleLogs.existingClaim: test-pvc
       consoleLogs.bootstrap.enabled: false
-      consoleLogs.monitorUrl: https://monitor.example.com/
+      config: |
+        provisionedInstances:
+          - settings:
+              monitoring:
+                greptimedb:
+                  url: https://monitor.example.com/
     asserts:
       - hasDocuments:
           count: 0
@@ -165,11 +170,16 @@ tests:
       - notExists:
           path: spec.template.spec.containers[?(@.name == "dashboard-apiserver")].securityContext.allowPrivilegeEscalation
         template: deployment.yaml
-  - it: uses both Secret keys and the explicit monitor endpoint in the bootstrap Job
+  - it: uses both Secret keys and the instance monitor endpoint in the bootstrap Job
     template: console-init-job.yaml
     set:
       consoleLogs.existingSecret: monitor-auth
-      consoleLogs.monitorUrl: https://monitor.example.com/
+      config: |
+        provisionedInstances:
+          - settings:
+              monitoring:
+                greptimedb:
+                  url: https://monitor.example.com/
     asserts:
       - equal:
           path: spec.template.spec.containers[0].env
@@ -191,7 +201,11 @@ tests:
       config: |
         consoleLog:
           enabled: false
-      consoleLogs.monitorUrl: http://monitor:4000
+        provisionedInstances:
+          - settings:
+              monitoring:
+                greptimedb:
+                  url: http://monitor:4000
     asserts:
       - lengthEqual:
           path: spec.template.spec.containers

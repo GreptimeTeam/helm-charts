@@ -38,10 +38,9 @@ config: |
             url: http://mycluster-monitor-standalone.default.svc.cluster.local:4000
 ```
 
-The Job and Vector use that monitoring URL as `MONITOR_URL`. An explicit
-`consoleLogs.monitorUrl` takes precedence for both. It does not change the Dashboard
-query endpoint. Point both at the same Monitor DB. Without an endpoint the apiserver
-writes local files only.
+The chart sets `MONITOR_URL` for the Job and Vector from the first instance's
+`settings.monitoring.greptimedb.url`, so ingestion and Dashboard queries use the same
+Monitor DB. Without an endpoint the apiserver writes local files only.
 
 On each Helm install or upgrade, a separate Job creates `public._gt_console_logs`
 and registers the `dashboard-console-logs` pipeline if missing. The default
@@ -125,7 +124,6 @@ podSecurityContext:
   fsGroup: 20001
 
 consoleLogs:
-  monitorUrl: http://mycluster-monitor-standalone.default.svc.cluster.local:4000
   existingSecret: dashboard-monitor
   existingClaim: dashboard-logs
   bootstrap:

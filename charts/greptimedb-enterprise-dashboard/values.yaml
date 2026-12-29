@@ -72,8 +72,6 @@ affinity: {}
 consoleLogs:
   # -- Collect operation logs by default. Set false to stop logging and collection.
   enabled: true
-  # -- Override the first provisioned instance's monitoring.greptimedb.url.
-  monitorUrl: ""
   # -- Existing Basic auth Secret with username and password keys, used only by the Job and Vector.
   existingSecret: ""
   # -- Dedicated writable PVC for logs and checkpoints. Requires one replica. Defaults to per-pod emptyDir.

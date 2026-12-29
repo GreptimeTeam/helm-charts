@@ -76,7 +76,7 @@ Create the name of the service account to use
 {{- $instances := (fromYaml .Values.config).provisionedInstances | default list -}}
 {{- $instance := first $instances | default dict -}}
 {{- $settings := $instance.settings | default $instance -}}
-{{- $url := .Values.consoleLogs.monitorUrl | default (dig "monitoring" "greptimedb" "url" "" $settings) -}}
+{{- $url := dig "monitoring" "greptimedb" "url" "" $settings -}}
 {{- if include "enterprise-dashboard.consoleEnabled" . -}}
 {{- trimSuffix "/" $url -}}
 {{- end -}}

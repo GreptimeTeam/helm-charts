@@ -39,10 +39,9 @@ config: |
             url: http://mycluster-monitor-standalone.default.svc.cluster.local:4000
 ```
 
-The Job and Vector use that monitoring URL as `MONITOR_URL`. An explicit
-`consoleLogs.monitorUrl` takes precedence for both. It does not change the Dashboard
-query endpoint. Point both at the same Monitor DB. Without an endpoint the apiserver
-writes local files only.
+The chart sets `MONITOR_URL` for the Job and Vector from the first instance's
+`settings.monitoring.greptimedb.url`, so ingestion and Dashboard queries use the same
+Monitor DB. Without an endpoint the apiserver writes local files only.
 
 On each Helm install or upgrade, a separate Job creates `public._gt_console_logs`
 and registers the `dashboard-console-logs` pipeline if missing. The default
@@ -126,7 +125,6 @@ podSecurityContext:
   fsGroup: 20001
 
 consoleLogs:
-  monitorUrl: http://mycluster-monitor-standalone.default.svc.cluster.local:4000
   existingSecret: dashboard-monitor
   existingClaim: dashboard-logs
   bootstrap:
@@ -160,7 +158,6 @@ Kubernetes: `>=1.18.0-0`
 | consoleLogs.enabled | bool | `true` | Collect operation logs by default. Set false to stop logging and collection. |
 | consoleLogs.existingClaim | string | `""` | Dedicated writable PVC for logs and checkpoints. Requires one replica. Defaults to per-pod emptyDir. |
 | consoleLogs.existingSecret | string | `""` | Existing Basic auth Secret with username and password keys, used only by the Job and Vector. |
-| consoleLogs.monitorUrl | string | `""` | Override the first provisioned instance's monitoring.greptimedb.url. |
 | consoleLogs.ttlDays | int | `190` | Time to retain console events when creating a new table. |
 | consoleLogs.vector.image | string | `"timberio/vector:0.46.1-debian"` |  |
 | consoleLogs.vector.resources | object | `{}` | Resource requests and limits for the Vector sidecar. |
