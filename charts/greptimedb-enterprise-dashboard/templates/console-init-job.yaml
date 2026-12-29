@@ -1,13 +1,12 @@
 {{- if and .Values.consoleLogs.bootstrap.enabled (include "enterprise-dashboard.monitorUrl" .) }}
+{{- $readOnlyRoot := (.Values.consoleLogs.bootstrap.securityContext | default dict).readOnlyRootFilesystem -}}
 apiVersion: batch/v1
 kind: Job
 metadata:
   name: {{ include "enterprise-dashboard.consoleName" . }}-{{ .Release.Revision }}
   namespace: {{ .Release.Namespace }}
   labels:
-    helm.sh/chart: {{ include "enterprise-dashboard.chart" . }}
-    app.kubernetes.io/managed-by: {{ .Release.Service }}
-    app.kubernetes.io/instance: {{ .Release.Name }}
+    {{- include "enterprise-dashboard.labels" . | nindent 4 }}
 spec:
   backoffLimit: 8
   activeDeadlineSeconds: 900
@@ -23,13 +22,29 @@ spec:
         - name: init-console-logs
           image: {{ .Values.consoleLogs.bootstrap.image | quote }}
           command: ["/bin/sh", "/etc/console/init.sh"]
+          {{- with .Values.consoleLogs.bootstrap.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.consoleLogs.bootstrap.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           env:
             {{- include "enterprise-dashboard.consoleEnv" . | nindent 12 }}
           volumeMounts:
             - name: config
               mountPath: /etc/console
               readOnly: true
+            {{- if $readOnlyRoot }}
+            - name: tmp
+              mountPath: /tmp
+            {{- end }}
       volumes:
+        {{- if $readOnlyRoot }}
+        - name: tmp
+          emptyDir: {}
+        {{- end }}
         - name: config
           configMap:
             name: {{ include "enterprise-dashboard.consoleName" . }}

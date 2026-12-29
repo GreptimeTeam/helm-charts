@@ -84,6 +84,13 @@ consoleLogs:
     # -- Create the table and missing pipeline. Disable if the Monitor DB is provisioned separately.
     enabled: true
     image: curlimages/curl:8.12.1
+    # -- Resource requests and limits for the initialization Job.
+    resources: {}
+    # -- Container security context for the initialization Job.
+    securityContext: {}
   vector:
     image: timberio/vector:0.46.1-debian
+    # -- Container security context for Vector. Use the same UID as the apiserver for non-root operation.
+    securityContext: {}
+    # -- Resource requests and limits for the Vector sidecar.
     resources: {}

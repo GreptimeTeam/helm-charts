@@ -10,34 +10,113 @@ The GreptimeDB Enterprise Dashboard is a web-based dashboard for managing Grepti
 
 ## Console logs
 
-Use a Dashboard Apiserver image that writes console logs. The chart enables collection by default.
-The first provisioned instance supplies the Monitor DB HTTP endpoint via
-`settings.monitoring.greptimedb.url` (legacy `monitoring.greptimedb.url` also works).
-Without an endpoint the application writes files only. Set `consoleLogs.monitorUrl`
-to override the destination. Use the same Monitor DB for queries and ingestion.
+Use Dashboard Apiserver `v0.7.0-rc.1` or a later image that supports console logs.
+Recording and collection are enabled by default. Set `consoleLogs.enabled=false` to
+disable both. An explicit `consoleLog.enabled: false` in the apiserver config also
+disables collection. Neither setting removes stored events or hides the Console Logs tab.
 
-A separate Job creates `public._gt_console_logs` with a 190-day TTL and registers
-`dashboard-console-logs` if missing. It runs independently of the Dashboard Deployment.
-Existing tables and pipelines are preserved. Changing `ttlDays` does not alter an existing table.
-Wait for the Job to complete before testing ingestion. For a preconfigured Monitor DB
-set `consoleLogs.bootstrap.enabled=false` and grant Vector write access only.
-Use an existing Kubernetes Secret with keys `username` and `password` for Basic authentication.
-Restrict access to the table separately for readers of the monitoring SQL endpoint.
+### Monitor DB and retention
 
-Each pod uses an emptyDir for logs and Vector checkpoints unless you specify a dedicated
-writable PVC. An emptyDir does not survive pod replacement. A single replica with an existing
-claim uses the Recreate strategy to avoid concurrent writers. Size the volume for rotated
-logs and the 512 MiB disk buffer.
+Set the HTTP base URL of the Monitor DB in the first provisioned instance, as shown
+below. When upgrading, keep your other instance settings in the `config` string.
+The apiserver reads the instance endpoint from `settings.basic.url`.
+
+```yaml
+config: |
+  servicePort: 19095
+  consoleLog:
+    logDir: /data/dashboard/console-logs
+    maxLogFiles: 30
+  provisionedInstances:
+    - name: mycluster
+      namespace: default
+      type: cluster
+      settings:
+        basic:
+          url: http://mycluster-frontend.default.svc.cluster.local:4000
+        monitoring:
+          greptimedb:
+            url: http://mycluster-monitor-standalone.default.svc.cluster.local:4000
+```
+
+The Job and Vector use that monitoring URL as `MONITOR_URL`. An explicit
+`consoleLogs.monitorUrl` takes precedence for both. It does not change the Dashboard
+query endpoint. Point both at the same Monitor DB. Without an endpoint the apiserver
+writes local files only.
+
+On each Helm install or upgrade, a separate Job creates `public._gt_console_logs`
+and registers the `dashboard-console-logs` pipeline if missing. The default
+`consoleLogs.ttlDays: 190` covers six calendar months. Set a positive number of days
+before table creation. The Job preserves existing tables and pipelines. Apply changes
+to existing TTLs, schemas and pipelines separately on the Monitor DB.
+
+Use `helm upgrade --install` with `--wait --wait-for-jobs` to check initialization.
+The Job name includes the Helm revision. GitOps tools rendering a fixed revision
+may need an explicit Job rerun after configuration changes. For a preconfigured
+Monitor DB, set `consoleLogs.bootstrap.enabled=false` and grant Vector write access only.
+
+### Credentials
+
+Leave `consoleLogs.existingSecret` empty for unauthenticated ingestion. For Basic auth,
+reference a Secret in the Dashboard namespace. To create one from local files
+containing the exact values without trailing newlines, run
+
+```sh
+kubectl -n default create secret generic dashboard-monitor \
+  --from-file=username=./username --from-file=password=./password
+```
+
+Set `consoleLogs.existingSecret: dashboard-monitor`. Only the Job and Vector use these
+credentials. Configure Dashboard monitoring queries and read permissions separately.
+
+### Local storage
+
+The apiserver writes `console.log` under `consoleLog.logDir` in the config above.
+Change this absolute directory in the apiserver config to move its mount.
+The containers share one volume with these paths.
+
+| Container | Mount | Volume subdirectory | Access |
+| --- | --- | --- | --- |
+| Apiserver | `/data/dashboard/console-logs` by default | `logs/` | Write log files |
+| Vector | `/console-logs` | `logs/` | Read `console*.log` only |
+| Vector | `/vector-data` | `vector/` | Write checkpoints and disk buffer |
+
+Files rotate at 50 MiB. The default `consoleLog.maxLogFiles` retains 30 uncompressed
+backups plus the active file, independent of time and table TTL. Vector buffers up to
+512 MiB on disk during delivery delays. When full, it stops reading until space
+is available. A long outage can rotate unread logs out of retention.
+
+By default, each pod uses an `emptyDir` and the Deployment uses rolling updates.
+Pod replacement discards any unsent data and checkpoints. To preserve them, create
+a dedicated writable PVC in the Dashboard namespace and set `consoleLogs.existingClaim`.
+The chart requires one replica and uses `Recreate` with a claim. The example allows
+5 GiB for approximately 2 GiB of log files and buffer plus checkpoints and headroom.
+Adjust for your rotation settings and storage class.
+
+```yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: dashboard-logs
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi
+```
+
+### Container permissions and resources
 
 For non-root deployments, run the apiserver and Vector with the same UID. The apiserver
 creates new log files with mode `0600`, so a shared `fsGroup` alone cannot grant another
-UID read access. Set the UID at pod level and avoid overriding it in `securityContext.runAsUser`.
-Choose IDs allowed by your cluster and storage provider.
+UID read access. Avoid overriding the pod UID in either container. Check ownership of
+existing files and ensure the chosen UID can write to both PVC subdirectories.
+If the driver does not apply `fsGroup`, provision suitable ownership before deployment.
 
-On an existing PVC, check that the chosen UID can write to the `logs/` and `vector/`
-subdirectories and read existing log files. Vector mounts `logs/` read-only at
-`/console-logs` and writes checkpoints and buffers to `/vector-data`. If the storage
-driver does not apply `fsGroup`, pre-provision the directories with suitable ownership.
+The following optional values reference the PVC and Secret above. Choose IDs and
+resource limits for your environment. The Job has its own security context. When
+its root filesystem is read-only, the chart mounts a writable `emptyDir` at `/tmp`
+for the pipeline lookup.
 
 ```yaml
 podSecurityContext:
@@ -47,14 +126,21 @@ podSecurityContext:
   fsGroup: 20001
 
 consoleLogs:
-  monitorUrl: https://monitor.example.com
+  monitorUrl: http://mycluster-monitor-standalone.default.svc.cluster.local:4000
   existingSecret: dashboard-monitor
   existingClaim: dashboard-logs
+  bootstrap:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 16Mi
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+  vector:
+    securityContext:
+      allowPrivilegeEscalation: false
 ```
-
-To stop recording and collection set `consoleLogs.enabled=false`. An explicit
-`consoleLog.enabled: false` inside the apiserver config also disables collection.
-Neither setting removes existing logs or hides the Console Logs tab.
 
 ## Requirements
 
@@ -69,13 +155,16 @@ Kubernetes: `>=1.18.0-0`
 | config | string | `"servicePort: 19095\nlogLevel: info\nprovisionedInstances:\n- name: mycluster\n  namespace: default\n  type: cluster\n  settings:\n    basic:\n      url: http://mycluster-frontend.default.svc.cluster.local:4000\n    monitoring:\n      greptimedb:\n        url: http://mycluster-monitor-standalone.default.svc.cluster.local:4000\n"` |  |
 | consoleLogs.bootstrap.enabled | bool | `true` | Create the table and missing pipeline. Disable if the Monitor DB is provisioned separately. |
 | consoleLogs.bootstrap.image | string | `"curlimages/curl:8.12.1"` |  |
+| consoleLogs.bootstrap.resources | object | `{}` | Resource requests and limits for the initialization Job. |
+| consoleLogs.bootstrap.securityContext | object | `{}` | Container security context for the initialization Job. |
 | consoleLogs.enabled | bool | `true` | Collect operation logs by default. Set false to stop logging and collection. |
 | consoleLogs.existingClaim | string | `""` | Dedicated writable PVC for logs and checkpoints. Requires one replica. Defaults to per-pod emptyDir. |
 | consoleLogs.existingSecret | string | `""` | Existing Basic auth Secret with username and password keys, used only by the Job and Vector. |
 | consoleLogs.monitorUrl | string | `""` | Override the first provisioned instance's monitoring.greptimedb.url. |
 | consoleLogs.ttlDays | int | `190` | Time to retain console events when creating a new table. |
 | consoleLogs.vector.image | string | `"timberio/vector:0.46.1-debian"` |  |
-| consoleLogs.vector.resources | object | `{}` |  |
+| consoleLogs.vector.resources | object | `{}` | Resource requests and limits for the Vector sidecar. |
+| consoleLogs.vector.securityContext | object | `{}` | Container security context for Vector. Use the same UID as the apiserver for non-root operation. |
 | fullnameOverride | string | `""` |  |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
 | image.repository | string | `"Please set the image repository"` |  |

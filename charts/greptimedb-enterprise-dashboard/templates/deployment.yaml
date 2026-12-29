@@ -82,6 +82,10 @@ spec:
         - name: console-vector
           image: {{ .Values.consoleLogs.vector.image | quote }}
           args: ["--config", "/etc/vector/vector.yaml"]
+          {{- with .Values.consoleLogs.vector.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           env:
             {{- include "enterprise-dashboard.consoleEnv" . | nindent 12 }}
           resources:
