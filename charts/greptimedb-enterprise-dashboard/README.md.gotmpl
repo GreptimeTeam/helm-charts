@@ -84,34 +84,22 @@ backups plus the active file, independent of time and table TTL. Vector buffers 
 512 MiB on disk during delivery delays. When full, it stops reading until space
 is available. A long outage can rotate unread logs out of retention.
 
-By default, each pod uses an `emptyDir` and the Deployment uses rolling updates.
-Pod replacement discards any unsent data and checkpoints. To preserve them, create
-a dedicated writable PVC in the Dashboard namespace and set `consoleLogs.existingClaim`.
-The chart requires one replica and uses `Recreate` with a claim. The example allows
-5 GiB for approximately 2 GiB of log files and buffer plus checkpoints and headroom.
-Adjust for your rotation settings and storage class.
+Each Dashboard replica writes to its own `emptyDir` and runs its own Vector sidecar.
+All replicas send events to the same Monitor DB. Set `replicaCount` as needed.
+The Deployment uses the default rolling update strategy.
 
-```yaml
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: dashboard-logs
-spec:
-  accessModes: [ReadWriteOnce]
-  resources:
-    requests:
-      storage: 5Gi
-```
+Budget approximately 2 GiB of ephemeral storage per pod for the default file rotation
+and disk buffer, plus space for checkpoints and overhead. Container restarts retain
+these files. Replacing a pod discards its unsent events, checkpoints and buffer.
+Events already stored in the Monitor DB remain available.
 
 ### Container permissions and resources
 
 For non-root deployments, run the apiserver and Vector with the same UID. The apiserver
 creates new log files with mode `0600`, so a shared `fsGroup` alone cannot grant another
-UID read access. Avoid overriding the pod UID in either container. Check ownership of
-existing files and ensure the chosen UID can write to both PVC subdirectories.
-If the driver does not apply `fsGroup`, provision suitable ownership before deployment.
+UID read access. Avoid overriding the pod UID in either container.
 
-The following optional values reference the PVC and Secret above. Choose IDs and
+The following optional values reference the Secret above. Choose IDs and
 resource limits for your environment. The Job has its own security context. When
 its root filesystem is read-only, the chart mounts a writable `emptyDir` at `/tmp`
 for the pipeline lookup.
@@ -125,7 +113,6 @@ podSecurityContext:
 
 consoleLogs:
   existingSecret: dashboard-monitor
-  existingClaim: dashboard-logs
   bootstrap:
     resources:
       requests:

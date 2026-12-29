@@ -30,7 +30,6 @@ tests:
   - it: works with an existing table and credentials without a setup job
     set:
       consoleLogs.existingSecret: test-secret
-      consoleLogs.existingClaim: test-pvc
       consoleLogs.bootstrap.enabled: false
       config: |
         provisionedInstances:
@@ -42,14 +41,6 @@ tests:
       - hasDocuments:
           count: 0
         template: console-init-job.yaml
-      - equal:
-          path: spec.strategy.type
-          value: Recreate
-        template: deployment.yaml
-      - equal:
-          path: spec.template.spec.volumes[1].persistentVolumeClaim.claimName
-          value: test-pvc
-        template: deployment.yaml
       - equal:
           path: spec.template.spec.containers[1].env[0].value
           value: https://monitor.example.com
@@ -94,17 +85,29 @@ tests:
           path: spec.template.spec.containers
           count: 1
         template: deployment.yaml
-  - it: prevents multiple writers on one claim
+  - it: allows multiple replicas with per-pod storage and the default update strategy
+    template: deployment.yaml
     set:
-      replicaCount: 2
-      consoleLogs.existingClaim: test-pvc
+      replicaCount: 3
     asserts:
-      - failedTemplate:
-          errorMessage: consoleLogs.existingClaim requires replicaCount=1
-        template: deployment.yaml
-  - it: shares a non-root pod UID and keeps the Vector log mount read-only on PVC
+      - equal:
+          path: spec.replicas
+          value: 3
+      - notExists:
+          path: spec.strategy
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: console-data
+            emptyDir: {}
+      - contains:
+          path: spec.template.spec.containers[?(@.name == "dashboard-apiserver")].volumeMounts
+          content:
+            name: console-data
+            mountPath: /data/dashboard/console-logs
+            subPath: logs
+  - it: shares a non-root pod UID and keeps the Vector log mount read-only
     set:
-      consoleLogs.existingClaim: test-pvc
       podSecurityContext.runAsNonRoot: true
       podSecurityContext.runAsUser: 10001
       podSecurityContext.runAsGroup: 10001

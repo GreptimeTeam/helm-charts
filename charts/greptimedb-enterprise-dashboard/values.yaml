@@ -74,8 +74,6 @@ consoleLogs:
   enabled: true
   # -- Existing Basic auth Secret with username and password keys, used only by the Job and Vector.
   existingSecret: ""
-  # -- Dedicated writable PVC for logs and checkpoints. Requires one replica. Defaults to per-pod emptyDir.
-  existingClaim: ""
   # -- Time to retain console events when creating a new table.
   ttlDays: 190
   bootstrap:

@@ -1,6 +1,5 @@
 {{- $logs := include "enterprise-dashboard.consoleEnabled" . -}}
 {{- $monitor := include "enterprise-dashboard.monitorUrl" . -}}
-{{- $claim := .Values.consoleLogs.existingClaim -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -10,11 +9,6 @@ metadata:
     {{- include "enterprise-dashboard.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
-  {{- if and $logs $claim }}
-  {{- if ne (.Values.replicaCount | int) 1 }}{{ fail "consoleLogs.existingClaim requires replicaCount=1" }}{{ end }}
-  strategy:
-    type: Recreate
-  {{- end }}
   selector:
     matchLabels:
       {{- include "enterprise-dashboard.selectorLabels" . | nindent 6 }}
@@ -44,12 +38,7 @@ spec:
             name: {{ include "enterprise-dashboard.fullname" . }}
         {{- if $logs }}
         - name: console-data
-          {{- if $claim }}
-          persistentVolumeClaim:
-            claimName: {{ $claim | quote }}
-          {{- else }}
           emptyDir: {}
-          {{- end }}
         {{- end }}
         {{- if $monitor }}
         - name: console-config
