@@ -97,3 +97,33 @@ tests:
       - failedTemplate:
           errorMessage: consoleLogs.existingClaim requires replicaCount=1
         template: deployment.yaml
+  - it: shares a non-root pod UID and keeps the Vector log mount read-only on PVC
+    set:
+      consoleLogs.existingClaim: test-pvc
+      podSecurityContext.runAsNonRoot: true
+      podSecurityContext.runAsUser: 10001
+      podSecurityContext.runAsGroup: 10001
+      podSecurityContext.fsGroup: 20001
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.runAsUser
+          value: 10001
+      - equal:
+          path: spec.template.spec.securityContext.fsGroup
+          value: 20001
+      - notExists:
+          path: spec.template.spec.containers[*].securityContext.runAsUser
+      - contains:
+          path: spec.template.spec.containers[?(@.name == "console-vector")].volumeMounts
+          content:
+            name: console-data
+            mountPath: /console-logs
+            subPath: logs
+            readOnly: true
+      - contains:
+          path: spec.template.spec.containers[?(@.name == "console-vector")].volumeMounts
+          content:
+            name: console-data
+            mountPath: /vector-data
+            subPath: vector

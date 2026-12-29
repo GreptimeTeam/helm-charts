@@ -27,9 +27,25 @@ Restrict access to the table separately for readers of the monitoring SQL endpoi
 Each pod uses an emptyDir for logs and Vector checkpoints unless you specify a dedicated
 writable PVC. An emptyDir does not survive pod replacement. A single replica with an existing
 claim uses the Recreate strategy to avoid concurrent writers. Size the volume for rotated
-logs and the 512 MiB disk buffer. Set `podSecurityContext.fsGroup` as needed for shared access.
+logs and the 512 MiB disk buffer.
+
+For non-root deployments, run the apiserver and Vector with the same UID. The apiserver
+creates new log files with mode `0600`, so a shared `fsGroup` alone cannot grant another
+UID read access. Set the UID at pod level and avoid overriding it in `securityContext.runAsUser`.
+Choose IDs allowed by your cluster and storage provider.
+
+On an existing PVC, check that the chosen UID can write to the `logs/` and `vector/`
+subdirectories and read existing log files. Vector mounts `logs/` read-only at
+`/console-logs` and writes checkpoints and buffers to `/vector-data`. If the storage
+driver does not apply `fsGroup`, pre-provision the directories with suitable ownership.
 
 ```yaml
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 20001
+
 consoleLogs:
   monitorUrl: https://monitor.example.com
   existingSecret: dashboard-monitor
