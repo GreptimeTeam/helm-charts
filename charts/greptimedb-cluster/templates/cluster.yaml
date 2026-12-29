@@ -910,7 +910,7 @@ spec:
     {{- if .Values.monitoring.logsCollection.pipeline.data }}
     logsCollection:
       pipeline:
-        data: {{ .Values.monitoring.logsCollection.pipeline.data }}
+        data: {{ .Values.monitoring.logsCollection.pipeline.data | quote }}
     {{- end }}
     {{- if .Values.monitoring.vector }}
     vector:
