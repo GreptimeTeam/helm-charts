@@ -237,6 +237,46 @@ tests:
               name: mystandalone-greptimedb-standalone-config
         template: statefulset.yaml
 
+  - it: should write logs to logsDir by default
+    asserts:
+      - matchRegex:
+          path: data["config.toml"]
+          pattern: '(?m)^\s*dir = "/data/greptimedb/logs"$'
+        template: configmap.yaml
+      - notMatchRegex:
+          path: data["config.toml"]
+          pattern: enable_file_logging = false
+        template: configmap.yaml
+
+  - it: should not set dir or disable file logging when logsDir is empty
+    set:
+      logging:
+        logsDir: ""
+        onlyLogToStdout: false
+    asserts:
+      - notMatchRegex:
+          path: data["config.toml"]
+          pattern: '(?m)^\s*dir = '
+        template: configmap.yaml
+      - notMatchRegex:
+          path: data["config.toml"]
+          pattern: enable_file_logging = false
+        template: configmap.yaml
+
+  - it: should disable file logging when onlyLogToStdout is true
+    set:
+      logging:
+        onlyLogToStdout: true
+    asserts:
+      - matchRegex:
+          path: data["config.toml"]
+          pattern: '(?m)^\s*enable_file_logging = false$'
+        template: configmap.yaml
+      - notMatchRegex:
+          path: data["config.toml"]
+          pattern: '(?m)^\s*dir = '
+        template: configmap.yaml
+
   - it: should set dataHome in args
     set:
       dataHome: /custom/data/path
