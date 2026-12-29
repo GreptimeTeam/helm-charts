@@ -144,10 +144,10 @@ Create the name of the service account to use
   {{- if .Values.logging.format }}
   log_format = "{{ .Values.logging.format }}"
   {{- end }}
-  {{- if not .Values.logging.onlyLogToStdout }}
-  {{- if .Values.logging.logsDir }}
+  {{- if .Values.logging.onlyLogToStdout }}
+  enable_file_logging = false
+  {{- else if .Values.logging.logsDir }}
   dir = "{{ .Values.logging.logsDir }}"
-  {{- end }}
   {{- end }}
   max_log_files = {{ .Values.logging.maxLogFiles }}
   max_log_dir_size = "{{ .Values.logging.maxLogDirSize }}"
