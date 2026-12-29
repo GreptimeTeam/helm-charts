@@ -241,11 +241,26 @@ tests:
     asserts:
       - matchRegex:
           path: data["config.toml"]
-          pattern: 'dir = "/data/greptimedb/logs"'
+          pattern: '(?m)^\s*dir = "/data/greptimedb/logs"$'
         template: configmap.yaml
       - notMatchRegex:
           path: data["config.toml"]
-          pattern: enable_file_logging
+          pattern: enable_file_logging = false
+        template: configmap.yaml
+
+  - it: should not set dir or disable file logging when logsDir is empty
+    set:
+      logging:
+        logsDir: ""
+        onlyLogToStdout: false
+    asserts:
+      - notMatchRegex:
+          path: data["config.toml"]
+          pattern: '(?m)^\s*dir = '
+        template: configmap.yaml
+      - notMatchRegex:
+          path: data["config.toml"]
+          pattern: enable_file_logging = false
         template: configmap.yaml
 
   - it: should disable file logging when onlyLogToStdout is true

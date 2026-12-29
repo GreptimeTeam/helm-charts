@@ -322,7 +322,7 @@ logging:
   format: "text"
   # -- The logs directory for greptimedb. It will be ignored if `onlyLogToStdout` is `true`.
   logsDir: "/data/greptimedb/logs"
-  # -- Whether to log to stdout only. If `true`, it will ignore the `logsDir` options.
+  # -- Whether to log to stdout only. If `true`, file logging is disabled and `logsDir` is ignored.
   onlyLogToStdout: false
   # -- The maximum number of log files to retain.
   maxLogFiles: 720

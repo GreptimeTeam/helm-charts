@@ -98,7 +98,7 @@ helm uninstall greptimedb-standalone -n default
 | logging.logsDir | string | `"/data/greptimedb/logs"` | The logs directory for greptimedb. It will be ignored if `onlyLogToStdout` is `true`. |
 | logging.maxLogDirSize | string | `"0B"` | The maximum total size of managed log files. Set to `0B` to disable. |
 | logging.maxLogFiles | int | `720` | The maximum number of log files to retain. |
-| logging.onlyLogToStdout | bool | `false` | Whether to log to stdout only. If `true`, it will ignore the `logsDir` options. |
+| logging.onlyLogToStdout | bool | `false` | Whether to log to stdout only. If `true`, file logging is disabled and `logsDir` is ignored. |
 | monitoring.annotations | object | `{}` | PodMonitor annotations |
 | monitoring.enabled | bool | `false` | Enable prometheus podmonitor |
 | monitoring.interval | string | `"30s"` | PodMonitor scrape interval |
