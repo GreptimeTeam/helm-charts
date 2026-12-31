@@ -500,3 +500,176 @@ tests:
       - equal:
           path: spec.monitoring.standalone.datanodeStorage.fs.storageSize
           value: 5Gi
+
+  - it: should not configure cacheServer by default
+    asserts:
+      - isNull:
+          path: spec.cacheServer
+
+  - it: should configure cacheServer when enabled
+    set:
+      cacheServer:
+        enabled: true
+        replicas: 2
+        availabilityZone: az-a
+        weight: 2
+        heartbeatInterval: 10s
+        rpcPort: 4001
+        httpPort: 4000
+        limits:
+          capacity: 10GiB
+          indexCapacity: 6GiB
+          maxStaging: 4GiB
+          maxObject: 2GiB
+          maxConcurrentReaders: 32
+          maxConcurrentWriters: 16
+          maxConcurrentFills: 2
+          writeIdleTimeout: 45s
+          readIdleTimeout: 40s
+        storage:
+          fs:
+            name: cache-data
+            storageSize: 20Gi
+            storageRetainPolicy: Delete
+            mountPath: /cache
+            useEmptyDir: false
+            labels:
+              app: greptime
+            annotations:
+              test: "true"
+        podTemplate:
+          main:
+            image: greptime/greptimedb-enterprise:latest
+            resources:
+              requests:
+                cpu: 500m
+                memory: 512Mi
+            env:
+              - name: TEST_ENV
+                value: test
+            volumeMounts:
+              - name: extra
+                mountPath: /extra
+          annotations:
+            test: "true"
+          labels:
+            app: greptime
+          volumes:
+            - name: extra
+              emptyDir: {}
+    asserts:
+      - equal:
+          path: spec.cacheServer.replicas
+          value: 2
+      - equal:
+          path: spec.cacheServer.availabilityZone
+          value: az-a
+      - equal:
+          path: spec.cacheServer.weight
+          value: 2
+      - equal:
+          path: spec.cacheServer.heartbeatInterval
+          value: 10s
+      - equal:
+          path: spec.cacheServer.limits.capacity
+          value: 10GiB
+      - equal:
+          path: spec.cacheServer.limits.maxConcurrentFills
+          value: 2
+      - equal:
+          path: spec.cacheServer.limits.writeIdleTimeout
+          value: 45s
+      - equal:
+          path: spec.cacheServer.limits.readIdleTimeout
+          value: 40s
+      - equal:
+          path: spec.cacheServer.storage.fs.name
+          value: cache-data
+      - equal:
+          path: spec.cacheServer.storage.fs.storageSize
+          value: 20Gi
+      - equal:
+          path: spec.cacheServer.storage.fs.storageRetainPolicy
+          value: Delete
+      - equal:
+          path: spec.cacheServer.storage.fs.mountPath
+          value: /cache
+      - equal:
+          path: spec.cacheServer.storage.fs.labels.app
+          value: greptime
+      - equal:
+          path: spec.cacheServer.storage.fs.annotations.test
+          value: "true"
+      - notExists:
+          path: spec.cacheServer.storage.fs.storageClassName
+      - equal:
+          path: spec.cacheServer.template.main.image
+          value: greptime/greptimedb-enterprise:latest
+
+  - it: should configure remoteCache for frontend and datanode
+    set:
+      frontend:
+        remoteCache:
+          enable: true
+          availabilityZone: az-a
+          readThrough: false
+          refreshInterval: 2s
+          maxStaleness: 30s
+          neighborhoodSize: 2
+          batchSize: 16
+          connectTimeout: 75ms
+          requestTimeout: 1s
+      datanode:
+        remoteCache:
+          enable: false
+          availabilityZone: az-b
+          readThrough: true
+    asserts:
+      - equal:
+          path: spec.frontend.remoteCache.enable
+          value: true
+      - equal:
+          path: spec.frontend.remoteCache.availabilityZone
+          value: az-a
+      - equal:
+          path: spec.frontend.remoteCache.readThrough
+          value: false
+      - equal:
+          path: spec.frontend.remoteCache.refreshInterval
+          value: 2s
+      - equal:
+          path: spec.frontend.remoteCache.maxStaleness
+          value: 30s
+      - equal:
+          path: spec.frontend.remoteCache.neighborhoodSize
+          value: 2
+      - equal:
+          path: spec.frontend.remoteCache.batchSize
+          value: 16
+      - equal:
+          path: spec.frontend.remoteCache.connectTimeout
+          value: 75ms
+      - equal:
+          path: spec.frontend.remoteCache.requestTimeout
+          value: 1s
+      - equal:
+          path: spec.datanode.remoteCache.enable
+          value: false
+      - equal:
+          path: spec.datanode.remoteCache.availabilityZone
+          value: az-b
+      - equal:
+          path: spec.datanode.remoteCache.readThrough
+          value: true
+
+  - it: should keep an explicitly empty cacheServer storageClassName
+    set:
+      cacheServer:
+        enabled: true
+        storage:
+          fs:
+            storageClassName: ""
+    asserts:
+      - equal:
+          path: spec.cacheServer.storage.fs.storageClassName
+          value: ""
