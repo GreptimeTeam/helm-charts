@@ -156,7 +156,6 @@ frontend:
   remoteCache: {}
 #    enable: true
 #    availabilityZone: "az-a"
-#    readThrough: false
 #    refreshInterval: "5s"
 #    maxStaleness: "60s"
 #    neighborhoodSize: 3

@@ -612,7 +612,6 @@ tests:
         remoteCache:
           enable: true
           availabilityZone: az-a
-          readThrough: false
           refreshInterval: 2s
           maxStaleness: 30s
           neighborhoodSize: 2
@@ -631,9 +630,8 @@ tests:
       - equal:
           path: spec.frontend.remoteCache.availabilityZone
           value: az-a
-      - equal:
+      - notExists:
           path: spec.frontend.remoteCache.readThrough
-          value: false
       - equal:
           path: spec.frontend.remoteCache.refreshInterval
           value: 2s
