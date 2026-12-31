@@ -151,6 +151,18 @@ frontend:
   # -- Extra raw toml config data of frontend. Skip if the `configFile` is used.
   configData: ""
 
+  # -- Enterprise remote cache client configuration for frontend (`experimental_remote_cache` plugin).
+  # Disabled by default; set `enable: true` to opt in.
+  remoteCache: {}
+#    enable: true
+#    availabilityZone: "az-a"
+#    refreshInterval: "5s"
+#    maxStaleness: "60s"
+#    neighborhoodSize: 3
+#    batchSize: 32
+#    connectTimeout: "20ms"
+#    requestTimeout: "200ms"
+
   # -- The pod template for frontend
   podTemplate:
     # -- The spec of main container
@@ -568,6 +580,19 @@ datanode:
 
   # -- Extra raw toml config data of datanode. Skip if the `configFile` is used.
   configData: ""
+
+  # -- Enterprise remote cache client configuration for datanode (`experimental_remote_cache` plugin).
+  # Empty by default; the operator enables it automatically when cacheServer is enabled.
+  remoteCache: {}
+#    enable: true
+#    availabilityZone: "az-a"
+#    readThrough: false
+#    refreshInterval: "5s"
+#    maxStaleness: "60s"
+#    neighborhoodSize: 3
+#    batchSize: 32
+#    connectTimeout: "20ms"
+#    requestTimeout: "200ms"
 
   # -- StartNodeID is the start node id of the datanode.
   # startNodeID: 0
@@ -1507,6 +1532,21 @@ slowQuery:
   # -- The TTL of slow query system table.
   ttl: "30d"
 
+# -- Deploy grafana dashboards for the grafana dashboard sidecar. https://github.com/grafana/helm-charts/tree/main/charts/grafana#sidecar-for-dashboards
+dashboards:
+  # -- Enable the grafana dashboards sidecar.
+  enabled: false
+  # -- The namespace in which the grafana dashboard configmaps are installed
+  namespace: ""
+  # -- The label as defined in the grafana helmchart. https://github.com/grafana/helm-charts/tree/main/charts/grafana#sidecar-for-dashboards
+  label: grafana_dashboard
+  # -- The label value as defined in the grafana helmchart. https://github.com/grafana/helm-charts/tree/main/charts/grafana#sidecar-for-dashboards
+  labelValue: "1"
+  # -- Additional annotation for the configmap
+  annotations: {}
+  # -- Extra labels for the configmap
+  extraLabels: {}
+
 # -- Audit logging configuration
 # This configuration use for GreptimeDB Enterprise, please do not enable it in OSS versions.
 # Audit logs record operations executed on the database, helping monitor user activity,
@@ -1547,6 +1587,97 @@ auditLog:
   # -- Maximum number of audit log files to retain. Default: 30.
   maxLogFiles: 30
 
+# -- Enterprise Cache Server configure.
+# Disabled by default. Requires objectStorage to be configured and a GreptimeDB Enterprise image
+# containing the `cache-server` subcommand.
+cacheServer:
+  # -- Enable Cache Server component.
+  enabled: false
+
+  # -- Cache Server replicas.
+  replicas: 1
+
+  # -- Extra toml file of cache server.
+  configFile: ""
+
+  # -- Extra raw toml config data of cache server. Skip if the `configFile` is used.
+  configData: ""
+
+  # -- Availability zone used for Cache Server registration and routing.
+  availabilityZone: ""
+
+  # -- Relative routing weight registered to metasrv.
+  weight: 1
+
+  # -- Initial heartbeat interval to metasrv.
+  heartbeatInterval: "5s"
+
+  # -- Cache Server gRPC port.
+  rpcPort: 4001
+
+  # -- Cache Server HTTP port.
+  httpPort: 4000
+
+  # -- Cache Server storage/limits configuration. Defaults are applied by the operator when omitted.
+  limits: {}
+#    capacity: "50GiB"
+#    indexCapacity: "20GiB"
+#    maxStaging: "20GiB"
+#    maxObject: "6GiB"
+#    maxConcurrentReaders: 64
+#    maxConcurrentWriters: 64
+#    maxConcurrentFills: 4
+#    writeIdleTimeout: "30s"
+#    readIdleTimeout: "30s"
+
+  storage:
+    fs:
+      # -- The name of the Cache Server PVC claim template.
+      name: data
+      # -- The storage class name. Null uses the default StorageClass.
+      storageClassName: null
+      # -- The storage size of the Cache Server PVC.
+      storageSize: 64Gi
+      # -- Storage retain policy for the Cache Server PVC.
+      storageRetainPolicy: Retain
+      # -- The mount path, also used as storage.root.
+      mountPath: /data/greptimedb
+      # -- Use an emptyDir instead of a PVC (for development/testing only).
+      useEmptyDir: false
+      # -- The labels for the PVC.
+      labels: {}
+      # -- The annotations for the PVC.
+      annotations: {}
+
+  # -- The pod template for Cache Server.
+  podTemplate:
+    # -- The spec of main container.
+    main:
+      # -- The Cache Server image. It must be an Enterprise image containing the cache-server subcommand.
+      image: ""
+      resources: {}
+      env: []
+      command: []
+      envFrom: []
+      args: []
+      extraArgs: []
+      volumeMounts: []
+      startupProbe: {}
+      readinessProbe: {}
+      livenessProbe: {}
+      securityContext: {}
+
+    annotations: {}
+    labels: {}
+    nodeSelector: {}
+    tolerations: []
+    affinity: {}
+    volumes: []
+    hostNetwork: false
+    serviceAccountName: ""
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+
 ## -- The license configuration for enterprise features.
 license:
   # -- Enable enterprise features.
@@ -1561,21 +1692,6 @@ license:
   mountFileName: "current"
   # -- The license data. You can use `--set-file license.data=./license.txt` to set the license data.
   data: ""
-
-# -- Deploy grafana dashboards for the grafana dashboard sidecar. https://github.com/grafana/helm-charts/tree/main/charts/grafana#sidecar-for-dashboards
-dashboards:
-  # -- Enable the grafana dashboards sidecar.
-  enabled: false
-  # -- The namespace in which the grafana dashboard configmaps are installed
-  namespace: ""
-  # -- The label as defined in the grafana helmchart. https://github.com/grafana/helm-charts/tree/main/charts/grafana#sidecar-for-dashboards
-  label: grafana_dashboard
-  # -- The label value as defined in the grafana helmchart. https://github.com/grafana/helm-charts/tree/main/charts/grafana#sidecar-for-dashboards
-  labelValue: "1"
-  # -- Additional annotation for the configmap
-  annotations: {}
-  # -- Extra labels for the configmap
-  extraLabels: {}
 
 ####################################################
 # Configuration for `grafana` child chart
