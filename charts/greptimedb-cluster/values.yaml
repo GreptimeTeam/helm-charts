@@ -771,97 +771,6 @@ datanode:
     # -- The OTLP tracing export protocol, only support "http" and "grpc".
     exportProtocol: "http"
 
-# -- Enterprise Cache Server configure.
-# Disabled by default. Requires objectStorage to be configured and a GreptimeDB Enterprise image
-# containing the `cache-server` subcommand.
-cacheServer:
-  # -- Enable Cache Server component.
-  enabled: false
-
-  # -- Cache Server replicas.
-  replicas: 1
-
-  # -- Extra toml file of cache server.
-  configFile: ""
-
-  # -- Extra raw toml config data of cache server. Skip if the `configFile` is used.
-  configData: ""
-
-  # -- Availability zone used for Cache Server registration and routing.
-  availabilityZone: ""
-
-  # -- Relative routing weight registered to metasrv.
-  weight: 1
-
-  # -- Initial heartbeat interval to metasrv.
-  heartbeatInterval: "5s"
-
-  # -- Cache Server gRPC port.
-  rpcPort: 4001
-
-  # -- Cache Server HTTP port.
-  httpPort: 4000
-
-  # -- Cache Server storage/limits configuration. Defaults are applied by the operator when omitted.
-  limits: {}
-#    capacity: "50GiB"
-#    indexCapacity: "20GiB"
-#    maxStaging: "20GiB"
-#    maxObject: "6GiB"
-#    maxConcurrentReaders: 64
-#    maxConcurrentWriters: 64
-#    maxConcurrentFills: 4
-#    writeIdleTimeout: "30s"
-#    readIdleTimeout: "30s"
-
-  storage:
-    fs:
-      # -- The name of the Cache Server PVC claim template.
-      name: data
-      # -- The storage class name. Null uses the default StorageClass.
-      storageClassName: null
-      # -- The storage size of the Cache Server PVC.
-      storageSize: 64Gi
-      # -- Storage retain policy for the Cache Server PVC.
-      storageRetainPolicy: Retain
-      # -- The mount path, also used as storage.root.
-      mountPath: /data/greptimedb
-      # -- Use an emptyDir instead of a PVC (for development/testing only).
-      useEmptyDir: false
-      # -- The labels for the PVC.
-      labels: {}
-      # -- The annotations for the PVC.
-      annotations: {}
-
-  # -- The pod template for Cache Server.
-  podTemplate:
-    # -- The spec of main container.
-    main:
-      # -- The Cache Server image. It must be an Enterprise image containing the cache-server subcommand.
-      image: ""
-      resources: {}
-      env: []
-      command: []
-      envFrom: []
-      args: []
-      extraArgs: []
-      volumeMounts: []
-      startupProbe: {}
-      readinessProbe: {}
-      livenessProbe: {}
-      securityContext: {}
-
-    annotations: {}
-    labels: {}
-    nodeSelector: {}
-    tolerations: []
-    affinity: {}
-    volumes: []
-    hostNetwork: false
-    serviceAccountName: ""
-    securityContext: {}
-    terminationGracePeriodSeconds: 30
-
 # -- Flownode configure.
 flownode:
   # -- Enable flownode
@@ -1662,6 +1571,97 @@ auditLog:
 
   # -- Maximum number of audit log files to retain. Default: 30.
   maxLogFiles: 30
+
+# -- Enterprise Cache Server configure.
+# Disabled by default. Requires objectStorage to be configured and a GreptimeDB Enterprise image
+# containing the `cache-server` subcommand.
+cacheServer:
+  # -- Enable Cache Server component.
+  enabled: false
+
+  # -- Cache Server replicas.
+  replicas: 1
+
+  # -- Extra toml file of cache server.
+  configFile: ""
+
+  # -- Extra raw toml config data of cache server. Skip if the `configFile` is used.
+  configData: ""
+
+  # -- Availability zone used for Cache Server registration and routing.
+  availabilityZone: ""
+
+  # -- Relative routing weight registered to metasrv.
+  weight: 1
+
+  # -- Initial heartbeat interval to metasrv.
+  heartbeatInterval: "5s"
+
+  # -- Cache Server gRPC port.
+  rpcPort: 4001
+
+  # -- Cache Server HTTP port.
+  httpPort: 4000
+
+  # -- Cache Server storage/limits configuration. Defaults are applied by the operator when omitted.
+  limits: {}
+#    capacity: "50GiB"
+#    indexCapacity: "20GiB"
+#    maxStaging: "20GiB"
+#    maxObject: "6GiB"
+#    maxConcurrentReaders: 64
+#    maxConcurrentWriters: 64
+#    maxConcurrentFills: 4
+#    writeIdleTimeout: "30s"
+#    readIdleTimeout: "30s"
+
+  storage:
+    fs:
+      # -- The name of the Cache Server PVC claim template.
+      name: data
+      # -- The storage class name. Null uses the default StorageClass.
+      storageClassName: null
+      # -- The storage size of the Cache Server PVC.
+      storageSize: 64Gi
+      # -- Storage retain policy for the Cache Server PVC.
+      storageRetainPolicy: Retain
+      # -- The mount path, also used as storage.root.
+      mountPath: /data/greptimedb
+      # -- Use an emptyDir instead of a PVC (for development/testing only).
+      useEmptyDir: false
+      # -- The labels for the PVC.
+      labels: {}
+      # -- The annotations for the PVC.
+      annotations: {}
+
+  # -- The pod template for Cache Server.
+  podTemplate:
+    # -- The spec of main container.
+    main:
+      # -- The Cache Server image. It must be an Enterprise image containing the cache-server subcommand.
+      image: ""
+      resources: {}
+      env: []
+      command: []
+      envFrom: []
+      args: []
+      extraArgs: []
+      volumeMounts: []
+      startupProbe: {}
+      readinessProbe: {}
+      livenessProbe: {}
+      securityContext: {}
+
+    annotations: {}
+    labels: {}
+    nodeSelector: {}
+    tolerations: []
+    affinity: {}
+    volumes: []
+    hostNetwork: false
+    serviceAccountName: ""
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
 
 ## -- The license configuration for enterprise features.
 license:
