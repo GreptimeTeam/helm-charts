@@ -1,0 +1,248 @@
+suite: Dashboard console logs
+templates:
+  - configmap.yaml
+  - console-configmap.yaml
+  - deployment.yaml
+  - console-init-job.yaml
+tests:
+  - it: connects Vector and the bootstrap job to the instance Monitor DB
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[1].name
+          value: console-vector
+        template: deployment.yaml
+      - equal:
+          path: spec.template.spec.containers[1].env[0].value
+          value: http://mycluster-monitor-standalone.default.svc.cluster.local:4000
+        template: deployment.yaml
+      - equal:
+          path: spec.template.spec.containers[0].env[0].value
+          value: http://mycluster-monitor-standalone.default.svc.cluster.local:4000
+        template: console-init-job.yaml
+      - matchRegex:
+          path: data["table.sql"]
+          pattern: "ttl = '190d'"
+        template: console-configmap.yaml
+      - matchRegex:
+          path: data["vector.yaml"]
+          pattern: 'pipeline_name: dashboard-console-logs'
+        template: console-configmap.yaml
+  - it: works with an existing table and credentials without a setup job
+    set:
+      consoleLogs.existingSecret: test-secret
+      consoleLogs.bootstrap.enabled: false
+      config: |
+        provisionedInstances:
+          - settings:
+              monitoring:
+                greptimedb:
+                  url: https://monitor.example.com/
+    asserts:
+      - hasDocuments:
+          count: 0
+        template: console-init-job.yaml
+      - equal:
+          path: spec.template.spec.containers[1].env[0].value
+          value: https://monitor.example.com
+        template: deployment.yaml
+      - equal:
+          path: spec.template.spec.containers[1].env[2].valueFrom.secretKeyRef.name
+          value: test-secret
+        template: deployment.yaml
+  - it: disables recording without changing the other application settings
+    set:
+      consoleLogs.enabled: false
+    asserts:
+      - lengthEqual:
+          path: spec.template.spec.containers
+          count: 1
+        template: deployment.yaml
+      - hasDocuments:
+          count: 0
+        template: console-configmap.yaml
+      - hasDocuments:
+          count: 0
+        template: console-init-job.yaml
+      - matchRegex:
+          path: data["config.yaml"]
+          pattern: 'enabled: false'
+        template: configmap.yaml
+      - matchRegex:
+          path: data["config.yaml"]
+          pattern: 'servicePort: 19095'
+        template: configmap.yaml
+  - it: records only local files when no monitor is configured
+    set:
+      config: |
+        consoleLog:
+          logDir: /logs/dashboard
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].volumeMounts[1].mountPath
+          value: /logs/dashboard
+        template: deployment.yaml
+      - lengthEqual:
+          path: spec.template.spec.containers
+          count: 1
+        template: deployment.yaml
+  - it: allows multiple replicas with per-pod storage and the default update strategy
+    template: deployment.yaml
+    set:
+      replicaCount: 3
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 3
+      - notExists:
+          path: spec.strategy
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: console-data
+            emptyDir: {}
+      - contains:
+          path: spec.template.spec.containers[?(@.name == "dashboard-apiserver")].volumeMounts
+          content:
+            name: console-data
+            mountPath: /data/dashboard/console-logs
+            subPath: logs
+  - it: shares a non-root pod UID and keeps the Vector log mount read-only
+    set:
+      podSecurityContext.runAsNonRoot: true
+      podSecurityContext.runAsUser: 10001
+      podSecurityContext.runAsGroup: 10001
+      podSecurityContext.fsGroup: 20001
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.runAsUser
+          value: 10001
+      - equal:
+          path: spec.template.spec.securityContext.fsGroup
+          value: 20001
+      - notExists:
+          path: spec.template.spec.containers[*].securityContext.runAsUser
+      - contains:
+          path: spec.template.spec.containers[?(@.name == "console-vector")].volumeMounts
+          content:
+            name: console-data
+            mountPath: /console-logs
+            subPath: logs
+            readOnly: true
+      - contains:
+          path: spec.template.spec.containers[?(@.name == "console-vector")].volumeMounts
+          content:
+            name: console-data
+            mountPath: /vector-data
+            subPath: vector
+  - it: applies resource and security settings to the requested containers only
+    set:
+      consoleLogs.bootstrap.resources.requests.cpu: 10m
+      consoleLogs.bootstrap.securityContext.readOnlyRootFilesystem: true
+      consoleLogs.vector.resources.limits.memory: 256Mi
+      consoleLogs.vector.securityContext.allowPrivilegeEscalation: false
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].resources.requests.cpu
+          value: 10m
+        template: console-init-job.yaml
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: true
+        template: console-init-job.yaml
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: tmp
+            mountPath: /tmp
+        template: console-init-job.yaml
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: tmp
+            emptyDir: {}
+        template: console-init-job.yaml
+      - equal:
+          path: spec.template.spec.containers[?(@.name == "console-vector")].securityContext.allowPrivilegeEscalation
+          value: false
+        template: deployment.yaml
+      - equal:
+          path: spec.template.spec.containers[?(@.name == "console-vector")].resources.limits.memory
+          value: 256Mi
+        template: deployment.yaml
+      - notExists:
+          path: spec.template.spec.containers[?(@.name == "dashboard-apiserver")].securityContext.allowPrivilegeEscalation
+        template: deployment.yaml
+  - it: uses both Secret keys and the instance monitor endpoint in the bootstrap Job
+    template: console-init-job.yaml
+    set:
+      consoleLogs.existingSecret: monitor-auth
+      config: |
+        provisionedInstances:
+          - settings:
+              monitoring:
+                greptimedb:
+                  url: https://monitor.example.com/
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env
+          value:
+            - name: MONITOR_URL
+              value: https://monitor.example.com
+            - name: MONITOR_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: monitor-auth
+                  key: username
+            - name: MONITOR_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: monitor-auth
+                  key: password
+  - it: skips the collector and Job when the apiserver disables recording
+    set:
+      config: |
+        consoleLog:
+          enabled: false
+        provisionedInstances:
+          - settings:
+              monitoring:
+                greptimedb:
+                  url: http://monitor:4000
+    asserts:
+      - lengthEqual:
+          path: spec.template.spec.containers
+          count: 1
+        template: deployment.yaml
+      - hasDocuments:
+          count: 0
+        template: console-init-job.yaml
+      - hasDocuments:
+          count: 0
+        template: console-configmap.yaml
+  - it: keeps the monitor endpoint fallback for instances without settings
+    template: deployment.yaml
+    set:
+      config: |
+        provisionedInstances:
+          - monitoring:
+              greptimedb:
+                url: http://legacy-monitor:4000
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[?(@.name == "console-vector")].env[0].value
+          value: http://legacy-monitor:4000
+  - it: rejects a zero table retention period
+    template: deployment.yaml
+    set:
+      consoleLogs.ttlDays: 0
+    asserts:
+      - failedTemplate:
+          errorMessage: consoleLogs.ttlDays must be positive
+  - it: rejects a negative table retention period
+    template: deployment.yaml
+    set:
+      consoleLogs.ttlDays: -1
+    asserts:
+      - failedTemplate:
+          errorMessage: consoleLogs.ttlDays must be positive

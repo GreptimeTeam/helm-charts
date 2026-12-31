@@ -1,0 +1,15 @@
+processors:
+  - epoch:
+      field: time
+      resolution: ns
+transform:
+  - field: time
+    type: timestamp, ns
+    index: time
+  - fields: [instance, category, action, status]
+    type: string
+    index: tag
+  - fields: [event_id, user, identity, client_ip, resource, auth_method, detail]
+    type: string
+  - field: http_status
+    type: int64
